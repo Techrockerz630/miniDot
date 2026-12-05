@@ -1,0 +1,1122 @@
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>miniDot. — CBSE Class 10 Study Notes & Timed Papers</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+document.getElementById("screenshotFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  const wrap = document.getElementById("previewWrap");
+  if (file && file.type.startsWith("image/")) {
+    document.getElementById("screenshotPreview").src = URL.createObjectURL(file);
+    wrap.classList.remove("hidden");
+  } else {
+    wrap.classList.add("hidden");
+  }
+});
+    document.getElementById("checkoutModal").addEventListener("click", (e) => {
+      if (e.target.id === "checkoutModal") closeCheckout();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCheckout();
+    });
+  </script>
+<style>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: #050508;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99, 102, 241, 0.18), transparent),
+        radial-gradient(ellipse 70% 45% at 85% 20%, rgba(56, 189, 248, 0.12), transparent);
+      color: #f8fafc;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: inherit; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease; }
+    input, textarea, select { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Navbar (Only 1 lightweight blur layer) */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8, 8, 12, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .nav-wrap { max-width: 1024px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 10px #818cf8; display: inline-block; margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #94a3b8; }
+    .nav-links a:hover { color: #ffffff; }
+
+    /* GPU-Accelerated Liquid Glass Buttons (Zero Blur Lag) */
+    .admin-btn, .btn-secondary, .tab-idle {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .admin-btn { padding: 7px 15px; font-size: 12px; border-radius: 10px; }
+    .btn-secondary { width: 100%; padding: 13px; font-size: 13px; }
+    .tab-idle { padding: 8px 16px; font-size: 12px; border-radius: 10px; }
+    .admin-btn:hover, .btn-secondary:hover, .tab-idle:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary, .tab-active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(129, 140, 248, 0.18) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 20px -4px rgba(99, 102, 241, 0.35);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary { width: 100%; padding: 13px; border-radius: 12px; font-size: 13px; }
+    .tab-active { padding: 8px 16px; border-radius: 10px; font-size: 12px; }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(129, 140, 248, 0.26) 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Layout & Hero */
+    main, #adminView { flex-grow: 1; max-width: 1024px; width: 100%; margin: 0 auto; padding: 52px 20px; }
+    .hero { max-width: 680px; margin: 0 auto 60px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.32); padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 16px; color: #ffffff; }
+    .hero-sub { color: #94a3b8; font-size: 16px; margin-bottom: 22px; }
+    .trust-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; font-weight: 600; color: #cbd5e1; }
+
+    /* High-FPS Translucent Cards (No Expensive Per-Card Blur) */
+    #productsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-bottom: 64px; }
+    .card, .featured, .box-white, details, .admin-box {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 28px -12px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+    }
+    .card, .featured { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
+    .card:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-3px); }
+    .featured {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1.5px solid rgba(129, 140, 248, 0.45);
+    }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; margin-bottom: 14px; }
+    .featured .badge { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
+    .card h3, .featured h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 18px; }
+    .price-val { font-size: 32px; font-weight: 800; color: #ffffff; }
+    .feat-list { list-style: none; margin-bottom: 24px; font-size: 13px; color: #cbd5e1; }
+    .feat-list li { display: flex; gap: 8px; margin-bottom: 9px; }
+
+    /* Sections & Accordions */
+    .sec-block { border-top: 1px solid rgba(255, 255, 255, 0.10); padding-top: 52px; margin-top: 52px; }
+    .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: #ffffff; }
+    .sec-sub { font-size: 13px; color: #94a3b8; margin-bottom: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .box-white { border-radius: 18px; padding: 20px; }
+    details { border-radius: 16px; padding: 16px 20px; cursor: pointer; margin-bottom: 10px; }
+    details[open] { border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.07); }
+    summary { font-weight: 700; font-size: 14px; color: #ffffff; }
+    details p { font-size: 13px; color: #94a3b8; margin-top: 10px; }
+
+    /* Modal & Inputs */
+    #checkoutModal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .modal-card {
+      background: #0d0f17;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 25px 60px rgba(0, 0, 0, 0.85);
+      border-radius: 24px; max-width: 420px; width: 100%; padding: 26px; position: relative; color: #f8fafc;
+    }
+    .close-btn { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 18px; border: 1px solid rgba(255,255,255,0.15); }
+    .qr-box { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; text-align: center; margin: 14px 0; }
+    .qr-box img { width: 155px; height: 155px; object-fit: contain; margin: 0 auto 8px; display: block; border-radius: 12px; background: #ffffff; padding: 6px; }
+    .form-stack { display: flex; flex-direction: column; gap: 11px; }
+    .form-stack label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 3px; }
+    .inp { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.16); font-size: 14px; background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+    .inp::placeholder { color: #64748b; }
+    .inp:focus { outline: none; border-color: #818cf8; }
+    select.inp option { background: #0f172a; color: #ffffff; }
+
+    /* Admin Grid */
+    .admin-box { max-width: 380px; margin: 20px auto; border-radius: 24px; padding: 30px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    #ordersList, #adminReviewsList { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .receipt-img { width: 100%; height: 210px; object-fit: contain; background: #000000; border-radius: 12px; margin: 10px 0; border: 1px solid rgba(255, 255, 255, 0.12); }
+    footer { border-top: 1px solid rgba(255, 255, 255, 0.10); padding: 28px 20px; text-align: center; font-size: 12px; color: #64748b; }
+
+    /* 60-FPS GPU-Only Spring Animations (Transform + Opacity only) */
+    @keyframes appZoomIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes modalSpring {
+      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .app-view-enter { animation: appZoomIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    #subjectsGrid > div, #categoriesGrid > div, #tiersGrid > div {
+      animation: appZoomIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    #subjectsGrid > div:nth-child(2), #categoriesGrid > div:nth-child(2), #tiersGrid > div:nth-child(2) { animation-delay: 0.05s; }
+    #subjectsGrid > div:nth-child(3), #categoriesGrid > div:nth-child(3), #tiersGrid > div:nth-child(3) { animation-delay: 0.10s; }
+    #subjectsGrid > div:nth-child(4), #categoriesGrid > div:nth-child(4), #tiersGrid > div:nth-child(4) { animation-delay: 0.15s; }
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: #050508;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99, 102, 241, 0.18), transparent),
+        radial-gradient(ellipse 70% 45% at 85% 20%, rgba(56, 189, 248, 0.12), transparent);
+      color: #f8fafc;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: inherit; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease; }
+    input, textarea, select { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Navbar (Only 1 lightweight blur layer) */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8, 8, 12, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .nav-wrap { max-width: 1024px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 10px #818cf8; display: inline-block; margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #94a3b8; }
+    .nav-links a:hover { color: #ffffff; }
+
+    /* GPU-Accelerated Liquid Glass Buttons (Zero Blur Lag) */
+    .admin-btn, .btn-secondary, .tab-idle {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .admin-btn { padding: 7px 15px; font-size: 12px; border-radius: 10px; }
+    .btn-secondary { width: 100%; padding: 13px; font-size: 13px; }
+    .tab-idle { padding: 8px 16px; font-size: 12px; border-radius: 10px; }
+    .admin-btn:hover, .btn-secondary:hover, .tab-idle:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary, .tab-active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(129, 140, 248, 0.18) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 20px -4px rgba(99, 102, 241, 0.35);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary { width: 100%; padding: 13px; border-radius: 12px; font-size: 13px; }
+    .tab-active { padding: 8px 16px; border-radius: 10px; font-size: 12px; }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(129, 140, 248, 0.26) 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Layout & Hero */
+    main, #adminView { flex-grow: 1; max-width: 1024px; width: 100%; margin: 0 auto; padding: 52px 20px; }
+    .hero { max-width: 680px; margin: 0 auto 60px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.32); padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 16px; color: #ffffff; }
+    .hero-sub { color: #94a3b8; font-size: 16px; margin-bottom: 22px; }
+    .trust-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; font-weight: 600; color: #cbd5e1; }
+
+    /* High-FPS Translucent Cards (No Expensive Per-Card Blur) */
+    #productsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-bottom: 64px; }
+    .card, .featured, .box-white, details, .admin-box {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 28px -12px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+    }
+    .card, .featured { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
+    .card:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-3px); }
+    .featured {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1.5px solid rgba(129, 140, 248, 0.45);
+    }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; margin-bottom: 14px; }
+    .featured .badge { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
+    .card h3, .featured h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 18px; }
+    .price-val { font-size: 32px; font-weight: 800; color: #ffffff; }
+    .feat-list { list-style: none; margin-bottom: 24px; font-size: 13px; color: #cbd5e1; }
+    .feat-list li { display: flex; gap: 8px; margin-bottom: 9px; }
+
+    /* Sections & Accordions */
+    .sec-block { border-top: 1px solid rgba(255, 255, 255, 0.10); padding-top: 52px; margin-top: 52px; }
+    .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: #ffffff; }
+    .sec-sub { font-size: 13px; color: #94a3b8; margin-bottom: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .box-white { border-radius: 18px; padding: 20px; }
+    details { border-radius: 16px; padding: 16px 20px; cursor: pointer; margin-bottom: 10px; }
+    details[open] { border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.07); }
+    summary { font-weight: 700; font-size: 14px; color: #ffffff; }
+    details p { font-size: 13px; color: #94a3b8; margin-top: 10px; }
+
+    /* Modal & Inputs */
+    #checkoutModal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .modal-card {
+      background: #0d0f17;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 25px 60px rgba(0, 0, 0, 0.85);
+      border-radius: 24px; max-width: 420px; width: 100%; padding: 26px; position: relative; color: #f8fafc;
+    }
+    .close-btn { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 18px; border: 1px solid rgba(255,255,255,0.15); }
+    .qr-box { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; text-align: center; margin: 14px 0; }
+    .qr-box img { width: 155px; height: 155px; object-fit: contain; margin: 0 auto 8px; display: block; border-radius: 12px; background: #ffffff; padding: 6px; }
+    .form-stack { display: flex; flex-direction: column; gap: 11px; }
+    .form-stack label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 3px; }
+    .inp { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.16); font-size: 14px; background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+    .inp::placeholder { color: #64748b; }
+    .inp:focus { outline: none; border-color: #818cf8; }
+    select.inp option { background: #0f172a; color: #ffffff; }
+
+    /* Admin Grid */
+    .admin-box { max-width: 380px; margin: 20px auto; border-radius: 24px; padding: 30px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    #ordersList, #adminReviewsList { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .receipt-img { width: 100%; height: 210px; object-fit: contain; background: #000000; border-radius: 12px; margin: 10px 0; border: 1px solid rgba(255, 255, 255, 0.12); }
+    footer { border-top: 1px solid rgba(255, 255, 255, 0.10); padding: 28px 20px; text-align: center; font-size: 12px; color: #64748b; }
+
+    /* 60-FPS GPU-Only Spring Animations (Transform + Opacity only) */
+    @keyframes appZoomIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes modalSpring {
+      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .app-view-enter { animation: appZoomIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    #subjectsGrid > div, #categoriesGrid > div, #tiersGrid > div {
+      animation: appZoomIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    #subjectsGrid > div:nth-child(2), #categoriesGrid > div:nth-child(2), #tiersGrid > div:nth-child(2) { animation-delay: 0.05s; }
+    #subjectsGrid > div:nth-child(3), #categoriesGrid > div:nth-child(3), #tiersGrid > div:nth-child(3) { animation-delay: 0.10s; }
+    #subjectsGrid > div:nth-child(4), #categoriesGrid > div:nth-child(4), #tiersGrid > div:nth-child(4) { animation-delay: 0.15s; }
+    #subjectsGrid > div:nth-child(5), #categoriesGrid > div:nth-child(5), #tiersGrid > div:nth-child(5) { animation-delay: 0.20s; }
+    button:active { transform: scale(0.96); }
+    #checkoutModal:not(.hidden) .modal-card { animation: modalSpring 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @media (max-width: 600px) {
+      .nav-links { gap: 12px; font-size: 12px; }
+      .hero { margin-bottom: 42px; }
+      .card, .featured { padding: 22px; }
+      .modal-card { padding: 20px; }
+      #reviewForm > div:first-child { grid-template-columns: 1fr !important; }
+      #stepConfirm > div > div:last-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" onclick="showView('store')" class="brand"><span>miniDot</span><span class="brand-dot"></span></a>
+      <div class="nav-links">
+        <a href="#packs" onclick="showView('store')">Study Packs</a>
+        <a href="#reviews" onclick="showView('store')">Reviews</a>
+        <a href="#faq" onclick="showView('store')">FAQ</a>
+        <button onclick="showView('admin')" class="admin-btn">Admin</button>
+      </div>
+    </div>
+  </header>
+    <main id="storeView">
+    <section class="hero">
+      <div class="pill">&#9733; Verified by Toppers</div>
+      <h1>Big brands chase marks.<br />We back the student—the 95% follows.</h1>
+      <p class="hero-sub">Weekday Sprint papers, Progressive Difficulty Sets, Section-Wise papers, Formula sheets, and Interactive revision notes.</p>
+      <div class="trust-row">
+        <span>&#10003; 20 MARK / 40 MARK / 80 MARK Timed Papers</span><span>&bull;</span>
+        <span>&#10003; Step-Marking Rubrics</span><span>&bull;</span>
+        <span>&#10003; Fast UPI Delivery</span>
+      </div>
+    </section>
+
+    <section id="packs">
+      <!-- STEP 1: SUBJECTS -->
+      <div id="stepSubjects">
+        <div style="text-align:center;margin-bottom:28px;">
+          <h2 class="sec-title">Choose Your Subject</h2>
+          <p class="sec-sub" style="margin-bottom:0;">Select a CBSE Class X subject to access desired material.</p>
+        </div>
+        <div id="subjectsGrid" class="grid-3"></div>
+      </div>
+
+      <!-- STEP 2: 5 SCHEMATIC CATEGORIES -->
+      <div id="stepCategories" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;">
+          <button onclick="goStep('subjects')" class="admin-btn">&larr; All Subjects</button>
+          <span id="catSubjectBadge" class="pill" style="margin-bottom:0;">Mathematics</span>
+        </div>
+        <h2 id="catTitle" class="sec-title">Choose Schematic Category</h2>
+        <p class="sec-sub">Pick the exact study format you want to practice or revise.</p>
+        <div id="categoriesGrid" class="grid-3"></div>
+      </div>
+
+      <!-- STEP 3: DIFFICULTY / FORMAT TIERS -->
+      <div id="stepTiers" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;">
+          <button onclick="goStep('categories')" class="admin-btn">&larr; Back to Categories</button>
+          <span id="tierPathBadge" class="pill" style="margin-bottom:0;">Maths &bull; Category</span>
+        </div>
+        <h2 id="tierTitle" class="sec-title">Select Level / Pack</h2>
+        <p id="tierDesc" class="sec-sub">Choose your difficulty tier or bundle below.</p>
+        <div id="tiersGrid"></div>
+      </div>
+
+      <!-- STEP 4: "THIS CONTAINS..." CONFIRMATION SCREEN -->
+      <div id="stepConfirm" class="hidden">
+        <div class="box-white" style="max-width:560px;margin:0 auto;padding:30px;border-radius:24px;border:1.5px solid rgba(129,140,248,0.45);">
+          <span class="badge" style="background:rgba(99,102,241,0.22);color:#c7d2fe;">Confirm Selection</span>
+          <h2 id="confirmTitle" class="sec-title" style="margin-top:6px;">Pack Name</h2>
+          <p id="confirmPrice" style="font-size:28px;font-weight:800;color:#ffffff;margin:6px 0 16px;">₹69</p>
+
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:18px;margin-bottom:20px;">
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#a5b4fc;margin-bottom:10px;">This contains:</p>
+            <ul id="confirmContainsList" class="feat-list" style="margin-bottom:0;"></ul>
+          </div>
+
+          <p style="font-size:14px;font-weight:700;color:#ffffff;text-align:center;margin-bottom:18px;">
+            Are you sure you want to proceed?
+          </p>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <button type="button" onclick="goStep('tiers')" class="btn-secondary">&larr; Go Back</button>
+            <button type="button" onclick="proceedToPayment()" class="btn-primary">Yes, Proceed &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="steps" class="sec-block">
+      <h2 class="sec-title">Three simple steps.</h2>
+      <p class="sec-sub">Zero signup friction—pay via UPI and receive your private PDF folder link.</p>
+      <div class="grid-3">
+        <div class="box-white">
+          <strong style="color:#4f46e5;font-size:12px;">01</strong>
+          <h3 style="font-size:15px;margin:6px 0 4px;">Scan &amp; Pay via UPI</h3>
+          <p style="font-size:13px;color:#6b7280;">Choose your Class 10 pack and pay via GPay, PhonePe, Paytm, or FamPay.</p>
+        </div>
+        <div class="box-white">
+          <strong style="color:#4f46e5;font-size:12px;">02</strong>
+          <h3 style="font-size:15px;margin:6px 0 4px;">Upload Receipt</h3>
+          <p style="font-size:13px;color:#6b7280;">Enter your email address and attach your payment screenshot in checkout.</p>
+        </div>
+        <div class="box-white">
+          <strong style="color:#4f46e5;font-size:12px;">03</strong>
+          <h3 style="font-size:15px;margin:6px 0 4px;">Receive PDF Link</h3>
+          <p style="font-size:13px;color:#6b7280;">Verified within 15–30 mins—your download link arrives automatically via email.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews" class="sec-block">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+        <div>
+          <h2 class="sec-title">Student Reviews</h2>
+          <p class="sec-sub" style="margin-bottom:0;">Verified feedback from Class 10 students.</p>
+        </div>
+        <button onclick="document.getElementById('reviewFormBox').classList.toggle('hidden')" style="background:#111827;color:#fff;padding:9px 15px;border-radius:10px;font-size:12px;font-weight:600;">+ Write a Review</button>
+      </div>
+
+      <div id="reviewFormBox" class="box-white hidden" style="margin-bottom:20px;">
+        <form id="reviewForm" class="form-stack">
+          <div style="display:grid;grid-template-columns:1fr 130px;gap:10px;">
+            <input type="text" id="revName" required placeholder="Your Name (e.g. Aarav, Class 10)" class="inp" />
+            <select id="revRating" class="inp">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4">★★★★☆ (4/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+              <option value="3">★★☆☆☆ (2/5)</option>
+              <option value="1">★☆☆☆☆ (1/5)</option>
+            </select>
+          </div>
+          <textarea id="revComment" required rows="3" placeholder="How did miniDot. help your board prep?" class="inp"></textarea>
+          <button type="submit" id="revSubmitBtn" class="btn-primary">Submit Review</button>
+        </form>
+        <p id="revFeedback" class="hidden" style="font-size:12px;color:#059669;font-weight:600;margin-top:10px;"></p>
+      </div>
+
+      <div id="reviewsGrid" class="grid-3"></div>
+    </section>
+
+    <section id="faq" class="sec-block">
+      <h2 class="sec-title">Frequently Asked Questions</h2>
+      <p class="sec-sub">Everything you need to know before ordering.</p>
+      <details>
+        <summary>How fast will I get my PDFs after paying?</summary>
+        <p>Every receipt is verified manually by a real human to block fake uploads. Your private PDF link arrives via email within <strong>15–30 minutes</strong> (8:00 AM – 10:30 PM IST). Check Spam/Promotions just in case!</p>
+      </details>
+      <details>
+        <summary>What are the 20-mark and 40-mark "Timed Sprint" papers?</summary>
+        <p>On busy school/tuition weekdays, you don't always have 3 hours for an 80-mark paper. Our 20-mark (45 min) and 40-mark (90 min) papers include proportional MCQs, SA, LA, and Case Studies so you can finish a complete full-pattern paper in one sitting.</p>
+      </details>
+      <details>
+        <summary>How do Wave 1 &amp; weekly paper updates work?</summary>
+        <p>Your download link points to a live cloud folder. You get Wave 1 immediately, and new P5–P8 papers across A1, B1, and C1 levels are added automatically to your folder at ₹0 extra cost.</p>
+      </details>
+      <details>
+        <summary>What if I mistype my email or need help?</summary>
+        <p>Include your WhatsApp number as a backup during checkout. All digital PDF sales are final once delivered, but if you ever receive the wrong link, we'll fix it right away.</p>
+      </details>
+    </section>
+  </main>
+
+  <div id="checkoutModal" class="hidden">
+    <div class="modal-card">
+      <button onclick="closeCheckout()" class="close-btn">&times;</button>
+      <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#4f46e5;">Checkout</p>
+      <h3 id="modalTitle" style="font-size:18px;font-weight:700;margin-top:2px;">Pack Title</h3>
+      <p id="modalPrice" style="font-size:24px;font-weight:800;">₹69</p>
+
+      <div class="qr-box">
+        <img src="fampay-qr.jpeg" alt="FamPay UPI QR" />
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+          <strong style="font-size:13px;" id="upiDisplay">yourname@fam</strong>
+          <button type="button" onclick="copyUpi()" id="copyUpiBtn" style="background:#111827;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;">Copy</button>
+        </div>
+        <p style="font-size:11px;color:#6b7280;margin-top:6px;">Scan with any UPI app &bull; Screenshot your receipt</p>
+      </div>
+
+      <form id="orderForm" class="form-stack">
+        <div><label>Full Name *</label><input type="text" id="buyerName" required placeholder="Aarav Sharma" class="inp" /></div>
+        <div><label>Email Address (PDF arrives here) *</label><input type="email" id="buyerEmail" required placeholder="you@gmail.com" class="inp" /></div>
+        <div><label>WhatsApp Number (Backup)</label><input type="tel" id="buyerWhatsapp" placeholder="9876543210" class="inp" /></div>
+        <div><label>Payment Screenshot *</label><input type="file" id="screenshotFile" accept="image/*" required class="inp" style="padding:7px;font-size:12px;" /></div>
+          fb.innerHTML = "&#10003; Order received! Your PDF link arrives via email within some time. <u>Check your Spam/Promotions folder too!</u>";
+        <div id="previewWrap" class="hidden" style="margin-top:8px;text-align:center;">
+          <img id="screenshotPreview" style="max-height:130px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);margin:0 auto;" />
+           <p style="font-size:11px;color:#a5b4fc;margin-top:4px;">Receipt attached &#10003;</p>
+        <button type="submit" id="submitBtn" class="btn-primary">Submit Order</button>
+      </form>
+      <p id="formFeedback" class="hidden" style="text-align:center;font-size:12px;margin-top:10px;font-weight:600;"></p>
+    </div>
+  </div>
+
+  <section id="adminView" class="hidden">
+    <div id="adminLoginBox" class="admin-box">
+      <div style="text-align:center;margin-bottom:18px;">
+        <span class="brand-dot" style="margin-bottom:8px;"></span>
+        <h2 style="font-size:20px;font-weight:800;">miniDot. Admin</h2>
+        <p style="font-size:12px;color:#6b7280;">Verify receipts &amp; manage reviews</p>
+      </div>
+      <form id="adminLoginForm" class="form-stack">
+        <input type="email" id="adminEmail" required placeholder="Admin Email" class="inp" />
+        <input type="password" id="adminPassword" required placeholder="Password" class="inp" />
+        <button type="submit" id="loginBtn" class="btn-primary">Sign In</button>
+      </form>
+      <p id="loginError" class="hidden" style="color:#dc2626;font-size:12px;text-align:center;margin-top:10px;"></p>
+    </div>
+
+    <div id="adminDashboard" class="hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+        <div>
+          <h2 class="sec-title">Order Verification</h2>
+          <p class="sec-sub" style="margin-bottom:0;">Approving sends the PDF link automatically via email.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="loadOrders()" class="admin-btn">Refresh</button>
+          <button onclick="adminLogout()" class="admin-btn" style="color:#dc2626;border-color:#fecaca;background:#fef2f2;">Logout</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button onclick="setFilter('pending')" id="tab-pending" class="tab-active">Pending</button>
+        <button onclick="setFilter('approved')" id="tab-approved" class="tab-idle">Approved</button>
+        <button onclick="setFilter('rejected')" id="tab-rejected" class="tab-idle">Rejected</button>
+        <button onclick="setFilter('all')" id="tab-all" class="tab-idle">All</button>
+      </div>
+
+      <div id="ordersList"></div>
+
+      <div class="sec-block">
+        <h3 class="sec-title" style="font-size:18px;">Manage Student Reviews</h3>
+        <div id="adminReviewsList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>&copy; 2026 miniDot. &bull; Big brands chase marks. We back the student—the 95% follows.</footer>
+  <script>
+    const CONFIG = {
+      SUPABASE_URL: "https://rdhbzjrjrqxgvdywbhvk.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_tj2FBRn2oo9QFJ2akSlX8Q_2Ly09tZl",
+      EMAILJS_PUBLIC_KEY: "7mzCvId98YSGPHnXP",
+      EMAILJS_SERVICE_ID: "service_opkxhxw",
+      EMAILJS_TEMPLATE_ID: "template_daholfm",
+      UPI_ID: "9892382926@fam",
+ SUBJECTS: [
+        {
+          id: "maths",
+          name: "Mathematics",
+          subtitle: "Standard & Basic • Full 5-Part Schematic",
+          tag: "LIVE NOW",
+          comingSoon: false,
+          categories: [
+            {
+              id: "difficulty-qps",
+              name: "Difficulty-Leveled Style QPs",
+              desc: "Progressive full-pattern papers divided into A1 (Easy), B1 (Board Standard) & C1 (Hardest) + rubrics.",
+              tiers: [
+                {
+                  id: "maths-diff-a1",
+                  title: "A1 Level — Foundation Papers (P1–P8)",
+                  price: 49,
+                  badge: "A1 • Easy & Concept Builder",
+                  featured: false,
+                  contains: [
+                    "8 Full-Pattern A1 Papers (Wave 1 P1–P4 instant + P5–P8 weekly)",
+                    "Complete Step-by-Step Answer Keys",
+                    "'How to Grade Yourself' CBSE Marking Sheet",
+                    "Commonly Mistaked Questions & Self-Tracking Score Graph"
+                  ],
+                  pdfLink: "https://example.com"
+                },
+                {
+                  id: "maths-diff-b1",
+                  title: "B1 Level — CBSE Board Standard (P1–P8)",
+                  price: 69,
+                  badge: "B1 • Most Popular",
+                  featured: true,
+                  contains: [
+                    "8 Full-Pattern B1 Papers matching exact CBSE Board difficulty",
+                    "Step-by-Step Topper Answer Keys (92% Scorer Verified)",
+                    "'How to Grade Yourself' Marking Scheme + Half-Mark Traps",
+                    "Self-Tracking Score Graph to monitor improvement"
+                  ],
+                  pdfLink: "https://example.com"
+                },
+                {
+                  id: "maths-diff-c1",
+                  title: "C1 Level — Hardest Competency & HOTS (P1–P8)",
+                  price: 69,
+                  badge: "C1 • 95%+ Rank Booster",
+                  featured: false,
+                  contains: [
+                    "8 High-Difficulty C1 Papers with tough competency twists",
+                    "Detailed Step-by-Step Solutions & Alternate Methods",
+                    "'How to Grade Yourself' Rubric + Commonly Mistaked Traps",
+                    "Self-Tracking Score Graph"
+                  ],
+                  pdfLink: "https://example.com"
+                },
+                {
+                  id: "maths-diff-all",
+                  title: "All-Levels Mega Vault (A1 + B1 + C1 Complete)",
+                  price: 99,
+                  badge: "Save ₹88 • All 24 Papers",
+                  featured: true,
+                  contains: [
+                    "All 24 Papers across A1, B1 & C1 Difficulty Levels (P1–P8 each)",
+                    "All Step-by-Step Answer Keys & 'How to Grade Yourself' Sheets",
+                    "Commonly Mistaked Questions Guide + Self-Tracking Score Graph"
+                  ],
+                  pdfLink: "https://example.com"
+                }
+              ]
+            },
+            {
+              id: "section-wise",
+              name: "Individual Section-Wise Papers",
+              desc: "Dedicated practice papers for MCQs, SATQ, LATQ, Case Study, Competency & PYQs (difficulty-tagged).",
+              tiers: [
+                {
+                  id: "maths-sec-mcq-comp",
+                  title: "MCQs, Assertion-Reason & Case-Study Pack",
+                  price: 49,
+                  badge: "Section A & E Focus",
+                  featured: false,
+                  contains: [
+                    "5 Dedicated MCQ + Assertion-Reason QPs (A1 to C1 tagged)",
+                    "5 Dedicated Case-Study & Competency QPs",
+                    "Step-by-Step Answer Keys + 'How to Grade Yourself' Sheet"
+                  ],
+                  pdfLink: "https://example.com"
+                },
+                {
+                  id: "maths-sec-subjective-pyq",
+                  title: "SATQ, LATQ & Chapter-Wise PYQ Pack",
+                  price: 59,
+                  badge: "2, 3 & 5 Markers",
+                  featured: false,
+                  contains: [
+                    "5 Short Answer (SATQ) + 5 Long Answer (LATQ) QPs",
+                    "5 Curated CBSE Previous Year Question (PYQ) Papers",
+                    "Step-Marking Keys + Commonly Mistaked Questions Guide"
+                  ],
+                  pdfLink: "https://example.com"
+                },
+                {
+                  id: "maths-sec-all",
+                  title: "Complete Section-Wise Drill Bank (All 25 QPs)",
+                  price: 79,
+                  badge: "All Sections Included",
+                  featured: true,
+                  contains: [
+                    "All 25 Section-Wise QPs (5 MCQ, 5 SATQ, 5 LATQ, 5 Case Study, 5 PYQ)",
+                    "Every question tagged with A1/B1/C1 difficulty",
+                    "Full Answer Keys + 'How to Grade Yourself' Rubric + Score Graph"
+                  ],
+                  pdfLink: "https://example.com"
+                }
+              ]
+            },
+            {
+              id: "timed-qps",
+              name: "Timed QPs (Rapid & Lengthy)",
+              desc: "Full-pattern papers scaled to 20-mark (45m), 40-mark (90m) & 80-mark (3h) so you finish in one sitting.",
+              tiers: [
+                {
+                  id: "maths-timed-rapid",
+                  title: "Rapid Weekday Sprints (20-Mark & 40-Mark)",
+                  price: 59,
+                  badge: "45 Min & 90 Min Sprints",
+                  featured: false,
+                  contains: [
+                    "4 × 20-Mark Rapid Full-Pattern Papers (45 mins each)",
+                    "4 × 40-Mark Quick Full-Pattern Papers (90 mins each)",
+                    "Includes proportional MCQs, SA, LA & Case Studies in every paper",
+                    "Step-by-Step Keys + 'How to Grade Yourself' Sheet"
+                  ],
+                  pdfLink: "https://example.com"
+                },
+                {
+                  id: "maths-timed-all",
+                  title: "Complete Timed Series (20m, 40m & 80m Lengthy)",
+                  price: 79,
+                  badge: "All Time Formats",
+                  featured: true,
+                  contains: [
+                    "20-Mark (45m) Rapid + 40-Mark (90m) Quick + 80-Mark (3h) Full Papers",
+                    "Covers A1, B1 & C1 difficulty levels",
+                    "Answer Keys + 'How to Grade Yourself' Rubric + Score Graph"
+                  ],
+                  pdfLink: "https://example.com"
+                }
+              ]
+            },
+            {
+              id: "formula-sheets",
+              name: "Formula Sheets (X & Y Levels)",
+              desc: "Chapter-wise formula sheets split into X (Less Detailed Quick Recap) and Y (More Detailed Deep Learning).",
+              tiers: [
+                {
+                  id: "maths-formula-xy",
+                  title: "Complete Class 10 Maths X & Y Formula Vault",
+                  price: 49,
+                  badge: "All 14 Chapters • X + Y",
+                  featured: true,
+                  contains: [
+                    "Level X Sheets: Ultra-crisp 1-page quick recap for exam morning",
+                    "Level Y Sheets: Deep-learning sheets with conditions, proofs & edge cases",
+                    "Covers all 14 CBSE Class 10 Maths Chapters"
+                  ],
+                  pdfLink: "https://example.com"
+                }
+              ]
+            },
+            {
+              id: "revision-notes",
+              name: "Interactive Revision Notes",
+              desc: "Chapter-wise notes built for tough exam hours with time stats, checkpoints, memorizing tips & progress bars.",
+              tiers: [
+                {
+                  id: "maths-notes-full",
+                  title: "Interactive Class 10 Maths Notes + Solved Examples",
+                  price: 69,
+                  badge: "92% Scorer Edition",
+                  featured: true,
+                  contains: [
+                    "All 14 Chapters with Avg Study Time, Revision Time & Weightage Stats",
+                    "Mid-chapter time checkpoints, motivation & memorizing aids",
+                    "Step-by-step solved examples + visual Syllabus Progress Bar at each end"
+                  ],
+                  pdfLink: "https://example.com"
+                }
+              ]
+            }
+          ]
+        },
+        { id: "physics", name: "Physics", subtitle: "Light, Electricity, Magnetism & Human Eye", tag: "DROPPING NEXT", comingSoon: true, categories: [] },
+        { id: "chemistry", name: "Chemistry", subtitle: "Reactions, Acids-Bases, Metals & Carbon", tag: "DROPPING NEXT", comingSoon: true, categories: [] },
+        { id: "biology", name: "Biology", subtitle: "Life Processes, Control, Reproduction & Heredity", tag: "DROPPING NEXT", comingSoon: true, categories: [] },
+      ]
+    };
+
+ const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
+    document.getElementById("upiDisplay").textContent = CONFIG.UPI_ID;
+
+    let activeSubject = null, activeCategory = null, selectedProduct = null, allOrders = [], currentFilter = "pending";
+    const ALL_PACKS = CONFIG.SUBJECTS.flatMap(s => s.categories.flatMap(c => c.tiers));
+
+    // Step 1: Render Subject Cards
+    const subjectsGrid = document.getElementById("subjectsGrid");
+    CONFIG.SUBJECTS.forEach(sub => {
+      const card = document.createElement("div");
+      card.className = sub.comingSoon ? "card" : "featured";
+      card.style.cursor = sub.comingSoon ? "default" : "pointer";
+      if (!sub.comingSoon) card.onclick = () => selectSubject(sub.id);
+
+      card.innerHTML = `
+        <div>
+          <span class="badge">${sub.tag}</span>
+          <h3>${sub.name}</h3>
+          <p style="font-size:13px;color:#94a3b8;margin-bottom:18px;">${sub.subtitle}</p>
+        </div>
+        <button type="button" class="${sub.comingSoon ? 'btn-secondary' : 'btn-primary'}"
+          style="${sub.comingSoon ? 'opacity:0.55;cursor:not-allowed;' : ''}" ${sub.comingSoon ? 'disabled' : ''}>
+          ${sub.comingSoon ? 'Coming Soon' : 'Open Schematic &rarr;'}
+        </button>`;
+      subjectsGrid.appendChild(card);
+    });
+
+    function goStep(step) {
+         const map = { subjects: "stepSubjects", categories: "stepCategories", tiers: "stepTiers", confirm: "stepConfirm" };
+      Object.values(map).forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add("hidden");
+        el.classList.remove("app-view-enter");
+      });
+      const target = document.getElementById(map[step]);
+      target.classList.remove("hidden");
+      void target.offsetWidth; // Forces browser to restart the spring animation cleanly
+      target.classList.add("app-view-enter");
+      document.getElementById("packs").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // Step 2: Select Subject -> Show 5 Schematic Categories
+    function selectSubject(subId) {
+      activeSubject = CONFIG.SUBJECTS.find(s => s.id === subId);
+      if (!activeSubject || activeSubject.comingSoon) return;
+      document.getElementById("catSubjectBadge").textContent = `Class 10 • ${activeSubject.name}`;
+      document.getElementById("catTitle").textContent = `${activeSubject.name} — Choose Category`;
+
+      const catGrid = document.getElementById("categoriesGrid");
+      catGrid.innerHTML = "";
+      activeSubject.categories.forEach((cat, idx) => {
+        const box = document.createElement("div");
+        box.className = "card";
+        box.style.cursor = "pointer";
+        box.onclick = () => selectCategory(cat.id);
+        box.innerHTML = `
+          <div>
+            <span class="badge">0${idx + 1}</span>
+            <h3>${cat.name}</h3>
+            <p style="font-size:13px;color:#94a3b8;margin-bottom:18px;">${cat.desc}</p>
+          </div>
+          <button type="button" class="btn-secondary">Select Category &rarr;</button>`;
+        catGrid.appendChild(box);
+      });
+      goStep("categories");
+    }
+
+    // Step 3: Select Category -> Show Difficulty / Tier Packs
+    function selectCategory(catId) {
+      activeCategory = activeSubject.categories.find(c => c.id === catId);
+      if (!activeCategory) return;
+      document.getElementById("tierPathBadge").textContent = `${activeSubject.name} • ${activeCategory.name}`;
+      document.getElementById("tierTitle").textContent = activeCategory.name;
+      document.getElementById("tierDesc").textContent = activeCategory.desc;
+
+      const tGrid = document.getElementById("tiersGrid");
+      tGrid.style.display = "grid";
+      tGrid.style.gridTemplateColumns = "repeat(auto-fit, minmax(280px, 1fr))";
+      tGrid.style.gap = "22px";
+      tGrid.innerHTML = "";
+
+      activeCategory.tiers.forEach(tier => {
+        const card = document.createElement("div");
+        card.className = tier.featured ? "featured" : "card";
+        const itemsHtml = tier.contains.map(item => `<li><span style="color:#818cf8;font-weight:700;">&#10003;</span><span>${item}</span></li>`).join("");
+        card.innerHTML = `
+          <div>
+            <span class="badge">${tier.badge}</span>
+            <h3>${tier.title}</h3>
+            <div class="price-row"><span class="price-val">₹${tier.price}</span><span style="font-size:12px;color:#94a3b8;">/ PDF</span></div>
+            <ul class="feat-list">${itemsHtml}</ul>
+          </div>
+          <button type="button" class="${tier.featured ? 'btn-primary' : 'btn-secondary'}">Choose Pack &mdash; ₹${tier.price}</button>`;
+        card.querySelector("button").onclick = () => selectTier(tier.id);
+        tGrid.appendChild(card);
+      });
+      goStep("tiers");
+    }
+
+    // Step 4: "This contains... Are you sure you want to proceed?"
+    function selectTier(tierId) {
+      selectedProduct = activeCategory.tiers.find(t => t.id === tierId);
+      if (!selectedProduct) return;
+      document.getElementById("confirmTitle").textContent = selectedProduct.title;
+      document.getElementById("confirmPrice").textContent = `₹${selectedProduct.price}`;
+      document.getElementById("confirmContainsList").innerHTML = selectedProduct.contains
+        .map(item => `<li><span style="color:#818cf8;font-weight:700;">&#10003;</span><span>${item}</span></li>`)
+        .join("");
+      goStep("confirm");
+    }
+
+    // Step 5: Open Payment Modal after clicking "Yes, Proceed"
+    function proceedToPayment() {
+      if (!selectedProduct) return;
+      document.getElementById("modalTitle").textContent = selectedProduct.title;
+      document.getElementById("modalPrice").textContent = `₹${selectedProduct.price}`;
+      document.getElementById("formFeedback").classList.add("hidden");
+      document.getElementById("orderForm").reset();
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+    function showView(view) {
+      document.getElementById("storeView").classList.toggle("hidden", view !== "store");
+      document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (view === "admin") checkAdminSession();
+    }
+    if (window.location.hash === "#admin") showView("admin");
+
+    function openCheckout(id) {
+      selectedProduct = ALL_PACKS.find(p => p.id === id);
+      document.getElementById("modalTitle").textContent = selectedProduct.title;
+      document.getElementById("modalPrice").textContent = `₹${selectedProduct.price}`;
+      document.getElementById("formFeedback").classList.add("hidden");
+      document.getElementById("orderForm").reset();
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+    function closeCheckout() { document.getElementById("checkoutModal").classList.add("hidden"); }
+
+    function copyUpi() {
+      navigator.clipboard.writeText(CONFIG.UPI_ID);
+      const btn = document.getElementById("copyUpiBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 2000);
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const fb = document.getElementById("formFeedback");
+      const file = document.getElementById("screenshotFile").files[0];
+      if (!file || file.size > 5 * 1024 * 1024) { alert("Upload a valid screenshot under 5MB."); return; }
+
+      btn.disabled = true; btn.textContent = "Uploading..."; fb.classList.add("hidden");
+      try {
+        const ext = file.name.split(".").pop();
+        const filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: upErr } = await sb.storage.from("screenshots").upload(filePath, file);
+        if (upErr) throw upErr;
+
+        const { error: dbErr } = await sb.from("orders").insert([{
+          buyer_name: document.getElementById("buyerName").value.trim(),
+          buyer_email: document.getElementById("buyerEmail").value.trim(),
+          buyer_whatsapp: document.getElementById("buyerWhatsapp").value.trim(),
+          pack_id: selectedProduct.id,
+          pack_title: selectedProduct.title,
+          amount: selectedProduct.price,
+          screenshot_path: filePath
+        }]);
+        if (dbErr) throw dbErr;
+
+        fb.textContent = "✓ Submitted! Your PDF link will arrive via email within 15–30 mins.";
+        fb.style.color = "#059669";
+        fb.classList.remove("hidden");
+        document.getElementById("orderForm").reset();
+      } catch (err) {
+        fb.textContent = "Error: " + err.message;
+        fb.style.color = "#dc2626";
+        fb.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Submit Order";
+      }
+    });
+
+    async function loadPublicReviews() {
+      const box = document.getElementById("reviewsGrid");
+      const { data } = await sb.from("reviews").select("*").eq("approved", true).order("created_at", { ascending: false });
+      if (!data || !data.length) {
+        box.innerHTML = `<p style="font-size:13px;color:#6b7280;">No reviews yet—be the first student to leave feedback!</p>`;
+        return;
+      }
+      box.innerHTML = data.map(r => `
+        <div class="box-white">
+          <div style="color:#f59e0b;font-size:14px;margin-bottom:6px;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
+          <p style="font-size:13px;color:#374151;margin-bottom:10px;">"${r.comment}"</p>
+          <strong style="font-size:12px;">— ${r.reviewer_name}</strong>
+        </div>`).join("");
+    }
+    loadPublicReviews();
+
+    document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("revSubmitBtn");
+      const fb = document.getElementById("revFeedback");
+      btn.disabled = true; btn.textContent = "Submitting...";
+      const { error } = await sb.from("reviews").insert([{
+        reviewer_name: document.getElementById("revName").value.trim(),
+        rating: parseInt(document.getElementById("revRating").value),
+        comment: document.getElementById("revComment").value.trim()
+      }]);
+      btn.disabled = false; btn.textContent = "Submit Review";
+      if (error) { alert(error.message); return; }
+      fb.textContent = "✓ Thank you! Your review will appear once verified.";
+      fb.classList.remove("hidden");
+      document.getElementById("reviewForm").reset();
+    });
+
+    async function checkAdminSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      document.getElementById("adminLoginBox").classList.toggle("hidden", !!session);
+      document.getElementById("adminDashboard").classList.toggle("hidden", !session);
+      if (session) { loadOrders(); loadAdminReviews(); }
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errBox.classList.add("hidden"); btn.disabled = true; btn.textContent = "Signing in...";
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("adminEmail").value.trim(),
+        password: document.getElementById("adminPassword").value
+      });
+      btn.disabled = false; btn.textContent = "Sign In";
+      if (error) { errBox.textContent = error.message; errBox.classList.remove("hidden"); }
+      else checkAdminSession();
+    });
+
+    async function adminLogout() { await sb.auth.signOut(); checkAdminSession(); }
+
+    function setFilter(status) {
+      currentFilter = status;
+      ["pending", "approved", "rejected", "all"].forEach(t => {
+        document.getElementById(`tab-${t}`).className = t === status ? "tab-active" : "tab-idle";
+      });
+      renderOrders();
+    }
+
+    async function loadOrders() {
+      const container = document.getElementById("ordersList");
+      container.innerHTML = `<p style="font-size:12px;color:#6b7280;">Loading orders...</p>`;
+      const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) { container.innerHTML = `<p style="font-size:12px;color:#dc2626;">${error.message}</p>`; return; }
+      allOrders = data || [];
+      renderOrders();
+    }
+
+    async function renderOrders() {
+      const container = document.getElementById("ordersList");
+      const filtered = currentFilter === "all" ? allOrders : allOrders.filter(o => o.status === currentFilter);
+      if (!filtered.length) {
+        container.innerHTML = `<div class="box-white" style="text-align:center;color:#6b7280;font-size:12px;">No ${currentFilter} orders.</div>`;
+        return;
+      }
+      container.innerHTML = "";
+      for (const order of filtered) {
+        const { data: signed } = await sb.storage.from("screenshots").createSignedUrl(order.screenshot_path, 3600);
+        const imgUrl = signed ? signed.signedUrl : "";
+        const product = ALL_PACKS.find(p => p.id === order.pack_id);
+        const pdfLink = product ? product.pdfLink : "";
+        const dateStr = new Date(order.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        const phone = (order.buyer_whatsapp || "").replace(/\D/g, "");
+ const waPhone = phone.length === 10 ? "91" + phone : phone;
+        const waMsg = encodeURIComponent(`Hi ${order.buyer_name}! Your payment for ${order.pack_title} (miniDot.) is verified. Download your PDFs here: ${pdfLink}`);
+        const statusColor = order.status === "approved" ? "#059669" : order.status === "rejected" ? "#dc2626" : "#d97706";
+
+        container.innerHTML += `
+          <div class="box-white" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:6px;">
+                <div>
+                  <strong style="font-size:14px;">${order.buyer_name}</strong>
+                  <p style="font-size:12px;color:#6b7280;">${order.buyer_email}</p>
+                  ${order.buyer_whatsapp ? `<p style="font-size:12px;color:#6b7280;">WhatsApp: ${order.buyer_whatsapp}</p>` : ""}
+                </div>
+                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:${statusColor};">${order.status}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding-top:8px;border-top:1px solid #f3f4f6;">
+                <span>${order.pack_title} (₹${order.amount})</span>
+                <span style="color:#9ca3af;font-weight:400;">${dateStr}</span>
+              </div>
+              ${imgUrl ? `<a href="${imgUrl}" target="_blank"><img src="${imgUrl}" class="receipt-img" /></a>` : ""}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${order.status === "pending" ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button onclick="handleDecision('${order.id}', 'approved')" class="btn-primary" style="padding:9px;">&#10003; Accept &amp; Email</button>
+                <button onclick="handleDecision('${order.id}', 'rejected')" style="padding:9px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:12px;font-weight:600;">&#10005; Reject</button>
+              </div>` : ""}
+              ${waPhone ? `<a href="https://wa.me{waPhone}?text=${waMsg}" target="_blank" class="btn-secondary" style="display:block;text-align:center;padding:8px;font-size:12px;">Send Backup via WhatsApp &rarr;</a>` : ""}
+            </div>
+          </div>`;
+      }
+    }
+
+    async function handleDecision(orderId, decision) {
+      const order = allOrders.find(o => o.id === orderId);
+      if (!order) return;
+      if (decision === "approved") {
+        const product = ALL_PACKS.find(p => p.id === order.pack_id);
+        try {
+          await emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, {
+            to_name: order.buyer_name,
+            to_email: order.buyer_email,
+            pack_title: order.pack_title,
+            pdf_link: product ? product.pdfLink : ""
+          });
+        } catch (err) { alert("EmailJS error: " + (err.text || JSON.stringify(err))); return; }
+      }
+      const { error } = await sb.from("orders").update({ status: decision }).eq("id", orderId);
+      if (error) { alert("Database error: " + error.message); return; }
+      loadOrders();
+    }
+
+    async function loadAdminReviews() {
+      const box = document.getElementById("adminReviewsList");
+      const { data } = await sb.from("reviews").select("*").order("created_at", { ascending: false });
+      if (!data || !data.length) { box.innerHTML = `<p style="font-size:12px;color:#6b7280;">No reviews submitted yet.</p>`; return; }
+      box.innerHTML = data.map(r => `
+        <div class="box-white">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <strong>${r.reviewer_name} (${r.rating}&#9733;)</strong>
+            <span style="color:${r.approved ? '#059669' : '#d97706'};font-weight:700;">${r.approved ? 'LIVE' : 'PENDING'}</span>
+          </div>
+          <p style="font-size:13px;color:#4b5563;margin-bottom:12px;">${r.comment}</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            ${!r.approved ? `<button onclick="approveReview('${r.id}')" class="btn-primary" style="padding:8px;font-size:12px;">Approve</button>` : ""}
+            <button onclick="deleteReview('${r.id}')" style="padding:8px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:12px;font-weight:600;">Delete</button>
+          </div>
+        </div>`).join("");
+    }
+    async function approveReview(id) { await sb.from("reviews").update({ approved: true }).eq("id", id); loadAdminReviews(); loadPublicReviews(); }
+    async function deleteReview(id) { await sb.from("reviews").delete().eq("id", id); loadAdminReviews(); loadPublicReviews(); }
+  </script>
+</body>
+</html>
