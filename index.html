@@ -1,443 +1,246 @@
-<html lang="en" class="scroll-smooth">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>miniDot. — CBSE Class 10 Study Notes & Timed Papers</title>
+  <title>miniDot. — CBSE Class 10 Notes, Reaction Sheets & Timed Papers</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
-document.getElementById("screenshotFile").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  const wrap = document.getElementById("previewWrap");
-  if (file && file.type.startsWith("image/")) {
-    document.getElementById("screenshotPreview").src = URL.createObjectURL(file);
-    wrap.classList.remove("hidden");
-  } else {
-    wrap.classList.add("hidden");
-  }
-});
-    document.getElementById("checkoutModal").addEventListener("click", (e) => {
-      if (e.target.id === "checkoutModal") closeCheckout();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeCheckout();
-    });
-  </script>
-<style>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background-color: #050508;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99, 102, 241, 0.18), transparent),
-        radial-gradient(ellipse 70% 45% at 85% 20%, rgba(56, 189, 248, 0.12), transparent);
-      color: #f8fafc;
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background-color: #070709;
+      color: #f4f4f6;
+      line-height: 1.55;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
     a { text-decoration: none; color: inherit; }
-    button { cursor: pointer; font-family: inherit; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease; }
+    button { cursor: pointer; font-family: inherit; transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease; }
+    button:active { transform: scale(0.97); }
     input, textarea, select { font-family: inherit; }
     .hidden { display: none !important; }
 
-    /* Navbar (Only 1 lightweight blur layer) */
+    /* Minimal Top Bar with Left Hamburger */
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(8, 8, 12, 0.82);
+      background: rgba(7, 7, 9, 0.85);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .nav-wrap { max-width: 1024px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 10px #818cf8; display: inline-block; margin-top: 3px; }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #94a3b8; }
-    .nav-links a:hover { color: #ffffff; }
+    .nav-wrap { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .nav-left { display: flex; align-items: center; gap: 14px; }
+    .burger-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+    }
+    .burger-btn span { width: 17px; height: 1.8px; background: #f4f4f6; border-radius: 2px; display: block; }
+    .burger-btn:hover { background: rgba(255, 255, 255, 0.11); }
+    .brand { display: flex; align-items: center; gap: 5px; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; color: #fff; }
+    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: #818cf8; display: inline-block; margin-top: 3px; }
+    .nav-tag { font-size: 11px; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 999px; }
 
-    /* GPU-Accelerated Liquid Glass Buttons (Zero Blur Lag) */
-    .admin-btn, .btn-secondary, .tab-idle {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35);
-      color: #f8fafc;
-      border-radius: 12px;
-      font-weight: 600;
+    /* Left Slide-Out Sidebar Drawer */
+    #sideOverlay { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.65); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    #sideOverlay.open { opacity: 1; pointer-events: auto; }
+    #sideDrawer {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 70; width: 285px; max-width: 82vw;
+      background: #0d0d11; border-right: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 20px 18px; display: flex; flex-direction: column; justify-content: space-between;
+      transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
     }
-    .admin-btn { padding: 7px 15px; font-size: 12px; border-radius: 10px; }
-    .btn-secondary { width: 100%; padding: 13px; font-size: 13px; }
-    .tab-idle { padding: 8px 16px; font-size: 12px; border-radius: 10px; }
-    .admin-btn:hover, .btn-secondary:hover, .tab-idle:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 100%);
-      border-color: rgba(255, 255, 255, 0.35);
+    #sideDrawer.open { transform: translateX(0); }
+    .side-link {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 10px;
+      background: transparent; border: none; color: #e4e4e7; font-size: 14px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
     }
+    .side-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .side-sublist { padding-left: 12px; margin: 4px 0 8px; border-left: 1px solid rgba(129, 140, 248, 0.35); display: flex; flex-direction: column; gap: 3px; }
+    .side-subitem {
+      width: 100%; text-align: left; padding: 8px 12px; border-radius: 8px;
+      background: transparent; border: none; color: #a1a1aa; font-size: 13px; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .side-subitem:hover { background: rgba(129, 140, 248, 0.12); color: #fff; }
 
+    /* Layout & Clean Editorial Hero */
+    main, #adminView { flex-grow: 1; max-width: 1020px; width: 100%; margin: 0 auto; padding: 48px 20px; }
+    .hero { max-width: 660px; margin: 0 auto 54px; text-align: center; }
+    .eyebrow { font-size: 12px; font-weight: 600; color: #a5b4fc; margin-bottom: 14px; letter-spacing: 0.02em; }
+    .hero h1 { font-size: clamp(30px, 4.8vw, 48px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 14px; color: #fff; }
+    .hero-sub { color: #a1a1aa; font-size: 15px; margin-bottom: 22px; }
+
+    /* Liquid Glass Buttons (High-FPS, No Lag) */
+    .btn-glass, .tab-idle {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: #f4f4f6; border-radius: 11px; font-weight: 600; font-size: 13px; padding: 11px 16px;
+    }
+    .btn-glass:hover, .tab-idle:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.30); }
     .btn-primary, .tab-active {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(129, 140, 248, 0.18) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 20px -4px rgba(99, 102, 241, 0.35);
-      color: #ffffff;
-      font-weight: 600;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(129, 140, 248, 0.20) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 20px -6px rgba(99, 102, 241, 0.35);
+      color: #fff; border-radius: 11px; font-weight: 600; font-size: 13px; padding: 12px 16px;
     }
-    .btn-primary { width: 100%; padding: 13px; border-radius: 12px; font-size: 13px; }
-    .tab-active { padding: 8px 16px; border-radius: 10px; font-size: 12px; }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(129, 140, 248, 0.26) 100%);
-      border-color: rgba(255, 255, 255, 0.55);
-    }
+    .btn-primary:hover { background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(129, 140, 248, 0.28) 100%); border-color: rgba(255, 255, 255, 0.50); }
+    .w-full { width: 100%; }
 
-    /* Layout & Hero */
-    main, #adminView { flex-grow: 1; max-width: 1024px; width: 100%; margin: 0 auto; padding: 52px 20px; }
-    .hero { max-width: 680px; margin: 0 auto 60px; text-align: center; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.1em; color: #c7d2fe;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(129, 140, 248, 0.32); padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
+    /* Cards & Grids */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 20px; }
+    .card, .featured, .panel, details {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 20px; padding: 24px;
     }
-    .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 16px; color: #ffffff; }
-    .hero-sub { color: #94a3b8; font-size: 16px; margin-bottom: 22px; }
-    .trust-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .card, .featured { display: flex; flex-direction: column; justify-content: space-between; }
+    .card:hover { border-color: rgba(255, 255, 255, 0.24); }
+    .featured { background: rgba(129, 140, 248, 0.07); border-color: rgba(129, 140, 248, 0.35); }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 6px; background: rgba(255,255,255,0.07); color: #cbd5e1; margin-bottom: 12px; }
+    .featured .tag { background: rgba(129, 140, 248, 0.22); color: #c7d2fe; }
+    .card h3, .featured h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    .price-line { display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+    .price-now { font-size: 28px; font-weight: 800; color: #fff; }
+    .price-old { font-size: 14px; color: #71717a; text-decoration: line-through; }
+    .list { list-style: none; margin-bottom: 22px; font-size: 13px; color: #d4d4d8; }
+    .list li { display: flex; gap: 8px; margin-bottom: 8px; }
 
-    /* High-FPS Translucent Cards (No Expensive Per-Card Blur) */
-    #productsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-bottom: 64px; }
-    .card, .featured, .box-white, details, .admin-box {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 28px -12px rgba(0, 0, 0, 0.65);
-      color: #f8fafc;
-    }
-    .card, .featured { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
-    .card:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-3px); }
-    .featured {
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, rgba(255, 255, 255, 0.03) 100%);
-      border: 1.5px solid rgba(129, 140, 248, 0.45);
-    }
-    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; margin-bottom: 14px; }
-    .featured .badge { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
-    .card h3, .featured h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
-    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 18px; }
-    .price-val { font-size: 32px; font-weight: 800; color: #ffffff; }
-    .feat-list { list-style: none; margin-bottom: 24px; font-size: 13px; color: #cbd5e1; }
-    .feat-list li { display: flex; gap: 8px; margin-bottom: 9px; }
-
-    /* Sections & Accordions */
-    .sec-block { border-top: 1px solid rgba(255, 255, 255, 0.10); padding-top: 52px; margin-top: 52px; }
-    .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: #ffffff; }
-    .sec-sub { font-size: 13px; color: #94a3b8; margin-bottom: 24px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-    .box-white { border-radius: 18px; padding: 20px; }
-    details { border-radius: 16px; padding: 16px 20px; cursor: pointer; margin-bottom: 10px; }
-    details[open] { border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.07); }
-    summary { font-weight: 700; font-size: 14px; color: #ffffff; }
-    details p { font-size: 13px; color: #94a3b8; margin-top: 10px; }
+    .sec-block { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 48px; margin-top: 48px; }
+    .sec-title { font-size: 21px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .sec-sub { font-size: 13px; color: #a1a1aa; margin-bottom: 22px; }
+    details { padding: 15px 18px; border-radius: 14px; margin-bottom: 10px; cursor: pointer; }
+    summary { font-weight: 600; font-size: 14px; }
+    details p { font-size: 13px; color: #a1a1aa; margin-top: 8px; }
 
     /* Modal & Inputs */
-    #checkoutModal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-    .modal-card {
-      background: #0d0f17;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 25px 60px rgba(0, 0, 0, 0.85);
-      border-radius: 24px; max-width: 420px; width: 100%; padding: 26px; position: relative; color: #f8fafc;
-    }
-    .close-btn { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 18px; border: 1px solid rgba(255,255,255,0.15); }
-    .qr-box { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; text-align: center; margin: 14px 0; }
-    .qr-box img { width: 155px; height: 155px; object-fit: contain; margin: 0 auto 8px; display: block; border-radius: 12px; background: #ffffff; padding: 6px; }
-    .form-stack { display: flex; flex-direction: column; gap: 11px; }
-    .form-stack label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 3px; }
-    .inp { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.16); font-size: 14px; background: rgba(255, 255, 255, 0.06); color: #ffffff; }
-    .inp::placeholder { color: #64748b; }
+    #checkoutModal { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.80); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .modal-card { background: #0e0e13; border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; max-width: 410px; width: 100%; padding: 24px; position: relative; }
+    .close-x { position: absolute; top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.08); color: #fff; border: none; font-size: 18px; }
+    .qr-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 14px; text-align: center; margin: 12px 0; }
+    .qr-box img { width: 150px; height: 150px; object-fit: contain; margin: 0 auto 8px; display: block; border-radius: 10px; background: #fff; padding: 5px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .stack label { display: block; font-size: 12px; font-weight: 600; color: #d4d4d8; margin-bottom: 3px; }
+    .inp { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); font-size: 14px; background: rgba(255,255,255,0.05); color: #fff; }
     .inp:focus { outline: none; border-color: #818cf8; }
-    select.inp option { background: #0f172a; color: #ffffff; }
+    select.inp option { background: #0e0e13; }
 
-    /* Admin Grid */
-    .admin-box { max-width: 380px; margin: 20px auto; border-radius: 24px; padding: 30px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    #ordersList, #adminReviewsList { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .receipt-img { width: 100%; height: 210px; object-fit: contain; background: #000000; border-radius: 12px; margin: 10px 0; border: 1px solid rgba(255, 255, 255, 0.12); }
-    footer { border-top: 1px solid rgba(255, 255, 255, 0.10); padding: 28px 20px; text-align: center; font-size: 12px; color: #64748b; }
+    /* Smooth App Transition */
+    @keyframes appPop { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .view-anim { animation: appPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    /* 60-FPS GPU-Only Spring Animations (Transform + Opacity only) */
-    @keyframes appZoomIn {
-      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes modalSpring {
-      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .app-view-enter { animation: appZoomIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    #subjectsGrid > div, #categoriesGrid > div, #tiersGrid > div {
-      animation: appZoomIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-    #subjectsGrid > div:nth-child(2), #categoriesGrid > div:nth-child(2), #tiersGrid > div:nth-child(2) { animation-delay: 0.05s; }
-    #subjectsGrid > div:nth-child(3), #categoriesGrid > div:nth-child(3), #tiersGrid > div:nth-child(3) { animation-delay: 0.10s; }
-    #subjectsGrid > div:nth-child(4), #categoriesGrid > div:nth-child(4), #tiersGrid > div:nth-child(4) { animation-delay: 0.15s; }
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background-color: #050508;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99, 102, 241, 0.18), transparent),
-        radial-gradient(ellipse 70% 45% at 85% 20%, rgba(56, 189, 248, 0.12), transparent);
-      color: #f8fafc;
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    a { text-decoration: none; color: inherit; }
-    button { cursor: pointer; font-family: inherit; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease; }
-    input, textarea, select { font-family: inherit; }
-    .hidden { display: none !important; }
-
-    /* Navbar (Only 1 lightweight blur layer) */
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(8, 8, 12, 0.82);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
-    }
-    .nav-wrap { max-width: 1024px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 10px #818cf8; display: inline-block; margin-top: 3px; }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #94a3b8; }
-    .nav-links a:hover { color: #ffffff; }
-
-    /* GPU-Accelerated Liquid Glass Buttons (Zero Blur Lag) */
-    .admin-btn, .btn-secondary, .tab-idle {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35);
-      color: #f8fafc;
-      border-radius: 12px;
-      font-weight: 600;
-    }
-    .admin-btn { padding: 7px 15px; font-size: 12px; border-radius: 10px; }
-    .btn-secondary { width: 100%; padding: 13px; font-size: 13px; }
-    .tab-idle { padding: 8px 16px; font-size: 12px; border-radius: 10px; }
-    .admin-btn:hover, .btn-secondary:hover, .tab-idle:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.08) 100%);
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-primary, .tab-active {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(129, 140, 248, 0.18) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 20px -4px rgba(99, 102, 241, 0.35);
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .btn-primary { width: 100%; padding: 13px; border-radius: 12px; font-size: 13px; }
-    .tab-active { padding: 8px 16px; border-radius: 10px; font-size: 12px; }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(129, 140, 248, 0.26) 100%);
-      border-color: rgba(255, 255, 255, 0.55);
-    }
-
-    /* Layout & Hero */
-    main, #adminView { flex-grow: 1; max-width: 1024px; width: 100%; margin: 0 auto; padding: 52px 20px; }
-    .hero { max-width: 680px; margin: 0 auto 60px; text-align: center; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.1em; color: #c7d2fe;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(129, 140, 248, 0.32); padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
-    }
-    .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 16px; color: #ffffff; }
-    .hero-sub { color: #94a3b8; font-size: 16px; margin-bottom: 22px; }
-    .trust-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; font-weight: 600; color: #cbd5e1; }
-
-    /* High-FPS Translucent Cards (No Expensive Per-Card Blur) */
-    #productsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-bottom: 64px; }
-    .card, .featured, .box-white, details, .admin-box {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 28px -12px rgba(0, 0, 0, 0.65);
-      color: #f8fafc;
-    }
-    .card, .featured { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
-    .card:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-3px); }
-    .featured {
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, rgba(255, 255, 255, 0.03) 100%);
-      border: 1.5px solid rgba(129, 140, 248, 0.45);
-    }
-    .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; margin-bottom: 14px; }
-    .featured .badge { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
-    .card h3, .featured h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
-    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 18px; }
-    .price-val { font-size: 32px; font-weight: 800; color: #ffffff; }
-    .feat-list { list-style: none; margin-bottom: 24px; font-size: 13px; color: #cbd5e1; }
-    .feat-list li { display: flex; gap: 8px; margin-bottom: 9px; }
-
-    /* Sections & Accordions */
-    .sec-block { border-top: 1px solid rgba(255, 255, 255, 0.10); padding-top: 52px; margin-top: 52px; }
-    .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: #ffffff; }
-    .sec-sub { font-size: 13px; color: #94a3b8; margin-bottom: 24px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-    .box-white { border-radius: 18px; padding: 20px; }
-    details { border-radius: 16px; padding: 16px 20px; cursor: pointer; margin-bottom: 10px; }
-    details[open] { border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.07); }
-    summary { font-weight: 700; font-size: 14px; color: #ffffff; }
-    details p { font-size: 13px; color: #94a3b8; margin-top: 10px; }
-
-    /* Modal & Inputs */
-    #checkoutModal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-    .modal-card {
-      background: #0d0f17;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 25px 60px rgba(0, 0, 0, 0.85);
-      border-radius: 24px; max-width: 420px; width: 100%; padding: 26px; position: relative; color: #f8fafc;
-    }
-    .close-btn { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 18px; border: 1px solid rgba(255,255,255,0.15); }
-    .qr-box { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; text-align: center; margin: 14px 0; }
-    .qr-box img { width: 155px; height: 155px; object-fit: contain; margin: 0 auto 8px; display: block; border-radius: 12px; background: #ffffff; padding: 6px; }
-    .form-stack { display: flex; flex-direction: column; gap: 11px; }
-    .form-stack label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 3px; }
-    .inp { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.16); font-size: 14px; background: rgba(255, 255, 255, 0.06); color: #ffffff; }
-    .inp::placeholder { color: #64748b; }
-    .inp:focus { outline: none; border-color: #818cf8; }
-    select.inp option { background: #0f172a; color: #ffffff; }
-
-    /* Admin Grid */
-    .admin-box { max-width: 380px; margin: 20px auto; border-radius: 24px; padding: 30px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    #ordersList, #adminReviewsList { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .receipt-img { width: 100%; height: 210px; object-fit: contain; background: #000000; border-radius: 12px; margin: 10px 0; border: 1px solid rgba(255, 255, 255, 0.12); }
-    footer { border-top: 1px solid rgba(255, 255, 255, 0.10); padding: 28px 20px; text-align: center; font-size: 12px; color: #64748b; }
-
-    /* 60-FPS GPU-Only Spring Animations (Transform + Opacity only) */
-    @keyframes appZoomIn {
-      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes modalSpring {
-      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .app-view-enter { animation: appZoomIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    #subjectsGrid > div, #categoriesGrid > div, #tiersGrid > div {
-      animation: appZoomIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-    #subjectsGrid > div:nth-child(2), #categoriesGrid > div:nth-child(2), #tiersGrid > div:nth-child(2) { animation-delay: 0.05s; }
-    #subjectsGrid > div:nth-child(3), #categoriesGrid > div:nth-child(3), #tiersGrid > div:nth-child(3) { animation-delay: 0.10s; }
-    #subjectsGrid > div:nth-child(4), #categoriesGrid > div:nth-child(4), #tiersGrid > div:nth-child(4) { animation-delay: 0.15s; }
-    #subjectsGrid > div:nth-child(5), #categoriesGrid > div:nth-child(5), #tiersGrid > div:nth-child(5) { animation-delay: 0.20s; }
-    button:active { transform: scale(0.96); }
-    #checkoutModal:not(.hidden) .modal-card { animation: modalSpring 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-    @media (max-width: 600px) {
-      .nav-links { gap: 12px; font-size: 12px; }
-      .hero { margin-bottom: 42px; }
-      .card, .featured { padding: 22px; }
-      .modal-card { padding: 20px; }
-      #reviewForm > div:first-child { grid-template-columns: 1fr !important; }
-      #stepConfirm > div > div:last-child { grid-template-columns: 1fr !important; }
-    }
+    .receipt-img { width: 100%; height: 200px; object-fit: contain; background: #000; border-radius: 10px; margin: 8px 0; border: 1px solid rgba(255,255,255,0.1); }
+    footer { border-top: 1px solid rgba(255,255,255,0.08); padding: 26px 20px; text-align: center; font-size: 12px; color: #71717a; }
+    @media (max-width: 600px) { .two-col { grid-template-columns: 1fr !important; } }
   </style>
 </head>
 <body>
 
   <header>
     <div class="nav-wrap">
-      <a href="#" onclick="showView('store')" class="brand"><span>miniDot</span><span class="brand-dot"></span></a>
-      <div class="nav-links">
-        <a href="#packs" onclick="showView('store')">Study Packs</a>
-        <a href="#reviews" onclick="showView('store')">Reviews</a>
-        <a href="#faq" onclick="showView('store')">FAQ</a>
-        <button onclick="showView('admin')" class="admin-btn">Admin</button>
+  <div class="nav-left">
+        <button type="button" onclick="toggleSidebar(true)" class="burger-btn" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+         <button type="button" id="globalBackBtn" onclick="goBackUniversal()" class="burger-btn hidden" aria-label="Back" style="font-size:19px;font-weight:900;color:#f4f4f6;">
+          &#8592;
+        </button>
+        <a href="#" onclick="showPage('store');goStep('subjects')" class="brand"><span>miniDot</span><span class="brand-dot"></span></a>
       </div>
+    </header>
+
+  <!-- LEFT SLIDE-OUT SIDEBAR DRAWER -->
+  <div id="sideOverlay" onclick="toggleSidebar(false)"></div>
+  <aside id="sideDrawer">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <span class="brand"><span>miniDot</span><span class="brand-dot"></span></span>
+        <button type="button" onclick="toggleSidebar(false)" class="close-x" style="position:static;">&times;</button>
+      </div>
+
+      <button type="button" onclick="toggleSidebar(false);showPage('store');goStep('subjects')" class="side-link">Home</button>
+
+      <!-- EXPANDABLE SUBJECTS INSIDE SIDEBAR -->
+      <button type="button" onclick="toggleSideSubjects()" class="side-link">
+        <span>Subjects</span>
+        <span id="sideSubArrow" style="font-size:12px;color:#818cf8;">&#9656;</span>
+      </button>
+      <div id="sideSubjectsList" class="side-sublist hidden"></div>
+
+      <button type="button" onclick="toggleSidebar(false);showPage('free')" class="side-link">
+        <span>Free Sample Material</span>
+        <span style="font-size:10px;background:rgba(52,211,153,0.16);color:#34d399;padding:2px 7px;border-radius:5px;">FREE</span>
+      </button>
+      <button type="button" onclick="navSection('reviews')" class="side-link">Student Reviews</button>
+      <button type="button" onclick="navSection('faq')" class="side-link">FAQ</button>
+      <button type="button" onclick="toggleSidebar(false);showPage('terms')" class="side-link">Terms &amp; Conditions</button>
     </div>
-  </header>
-    <main id="storeView">
+
+    <div style="padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#71717a;">
+      Follow on Instagram &amp; leave a review for <strong style="color:#c7d2fe;">20% off</strong> your next pack.
+    </div>
+  </aside>
+
+  <!-- MAIN STOREFRONT VIEW -->
+  <main id="storeView">
     <section class="hero">
-      <div class="pill">&#9733; Verified by Toppers</div>
+      <p class="eyebrow">CBSE Class 10 &bull; December Pre-Board Launch Sale</p>
       <h1>Big brands chase marks.<br />We back the student—the 95% follows.</h1>
-      <p class="hero-sub">Weekday Sprint papers, Progressive Difficulty Sets, Section-Wise papers, Formula sheets, and Interactive revision notes.</p>
-      <div class="trust-row">
-        <span>&#10003; 20 MARK / 40 MARK / 80 MARK Timed Papers</span><span>&bull;</span>
-        <span>&#10003; Step-Marking Rubrics</span><span>&bull;</span>
-        <span>&#10003; Fast UPI Delivery</span>
-      </div>
+      <p class="hero-sub">20m/40m/80m timed sprint papers, progressive A1–C1 sets, X/Y formula &amp; reaction sheets, and chapter notes with progress trackers.</p>
     </section>
 
     <section id="packs">
-      <!-- STEP 1: SUBJECTS -->
       <div id="stepSubjects">
-        <div style="text-align:center;margin-bottom:28px;">
-          <h2 class="sec-title">Choose Your Subject</h2>
-          <p class="sec-sub" style="margin-bottom:0;">Select a CBSE Class X subject to access desired material.</p>
-        </div>
-        <div id="subjectsGrid" class="grid-3"></div>
+        <h2 class="sec-title">Choose Subject</h2>
+        <p class="sec-sub">Pick a subject to open its full schematic.</p>
+        <div id="subjectsGrid" class="grid-cards"></div>
       </div>
 
-      <!-- STEP 2: 5 SCHEMATIC CATEGORIES -->
       <div id="stepCategories" class="hidden">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;">
-          <button onclick="goStep('subjects')" class="admin-btn">&larr; All Subjects</button>
-          <span id="catSubjectBadge" class="pill" style="margin-bottom:0;">Mathematics</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+          <button type="button" onclick="goStep('subjects')" class="btn-glass" style="padding:7px 13px;font-size:12px;">&larr; All Subjects</button>
+          <span id="catSubjectBadge" class="tag" style="margin:0;">Subject</span>
         </div>
-        <h2 id="catTitle" class="sec-title">Choose Schematic Category</h2>
-        <p class="sec-sub">Pick the exact study format you want to practice or revise.</p>
-        <div id="categoriesGrid" class="grid-3"></div>
+        <h2 id="catTitle" class="sec-title">Schematic Categories</h2>
+        <p class="sec-sub">Select what you want to practice or revise.</p>
+        <div id="categoriesGrid" class="grid-cards"></div>
       </div>
 
-      <!-- STEP 3: DIFFICULTY / FORMAT TIERS -->
       <div id="stepTiers" class="hidden">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;">
-          <button onclick="goStep('categories')" class="admin-btn">&larr; Back to Categories</button>
-          <span id="tierPathBadge" class="pill" style="margin-bottom:0;">Maths &bull; Category</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+          <button type="button" onclick="goStep('categories')" class="btn-glass" style="padding:7px 13px;font-size:12px;">&larr;</button>
+          <span id="tierPathBadge" class="tag" style="margin:0;">Path</span>
         </div>
-        <h2 id="tierTitle" class="sec-title">Select Level / Pack</h2>
-        <p id="tierDesc" class="sec-sub">Choose your difficulty tier or bundle below.</p>
-        <div id="tiersGrid"></div>
+        <h2 id="tierTitle" class="sec-title">Select Pack</h2>
+        <p id="tierDesc" class="sec-sub">December Sale prices active.</p>
+        <div id="tiersGrid" class="grid-cards"></div>
       </div>
 
-      <!-- STEP 4: "THIS CONTAINS..." CONFIRMATION SCREEN -->
       <div id="stepConfirm" class="hidden">
-        <div class="box-white" style="max-width:560px;margin:0 auto;padding:30px;border-radius:24px;border:1.5px solid rgba(129,140,248,0.45);">
-          <span class="badge" style="background:rgba(99,102,241,0.22);color:#c7d2fe;">Confirm Selection</span>
-          <h2 id="confirmTitle" class="sec-title" style="margin-top:6px;">Pack Name</h2>
-          <p id="confirmPrice" style="font-size:28px;font-weight:800;color:#ffffff;margin:6px 0 16px;">₹69</p>
-
-          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:18px;margin-bottom:20px;">
-            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#a5b4fc;margin-bottom:10px;">This contains:</p>
-            <ul id="confirmContainsList" class="feat-list" style="margin-bottom:0;"></ul>
+        <div class="panel" style="max-width:520px;margin:0 auto;border-color:rgba(129,140,248,0.4);">
+          <span class="tag">Confirm Selection</span>
+          <h2 id="confirmTitle" class="sec-title">Pack Title</h2>
+          <div class="price-line">
+            <span id="confirmPrice" class="price-now">₹59</span>
+            <span id="confirmOldPrice" class="price-old"></span>
           </div>
-
-          <p style="font-size:14px;font-weight:700;color:#ffffff;text-align:center;margin-bottom:18px;">
-            Are you sure you want to proceed?
-          </p>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <button type="button" onclick="goStep('tiers')" class="btn-secondary">&larr; Go Back</button>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:15px;margin-bottom:18px;">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#a5b4fc;margin-bottom:8px;">This contains:</p>
+            <ul id="confirmContainsList" class="list" style="margin-bottom:0;"></ul>
+          </div>
+          <p style="font-size:14px;font-weight:700;text-align:center;margin-bottom:16px;">Are you sure you want to proceed?</p>
+          <div class="two-col" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" onclick="goStep('tiers')" class="btn-glass">&larr; Go Back</button>
             <button type="button" onclick="proceedToPayment()" class="btn-primary">Yes, Proceed &rarr;</button>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="steps" class="sec-block">
-      <h2 class="sec-title">Three simple steps.</h2>
-      <p class="sec-sub">Zero signup friction—pay via UPI and receive your private PDF folder link.</p>
-      <div class="grid-3">
-        <div class="box-white">
-          <strong style="color:#4f46e5;font-size:12px;">01</strong>
-          <h3 style="font-size:15px;margin:6px 0 4px;">Scan &amp; Pay via UPI</h3>
-          <p style="font-size:13px;color:#6b7280;">Choose your Class 10 pack and pay via GPay, PhonePe, Paytm, or FamPay.</p>
-        </div>
-        <div class="box-white">
-          <strong style="color:#4f46e5;font-size:12px;">02</strong>
-          <h3 style="font-size:15px;margin:6px 0 4px;">Upload Receipt</h3>
-          <p style="font-size:13px;color:#6b7280;">Enter your email address and attach your payment screenshot in checkout.</p>
-        </div>
-        <div class="box-white">
-          <strong style="color:#4f46e5;font-size:12px;">03</strong>
-          <h3 style="font-size:15px;margin:6px 0 4px;">Receive PDF Link</h3>
-          <p style="font-size:13px;color:#6b7280;">Verified within 15–30 mins—your download link arrives automatically via email.</p>
         </div>
       </div>
     </section>
@@ -448,127 +251,133 @@ document.getElementById("screenshotFile").addEventListener("change", (e) => {
           <h2 class="sec-title">Student Reviews</h2>
           <p class="sec-sub" style="margin-bottom:0;">Verified feedback from Class 10 students.</p>
         </div>
-        <button onclick="document.getElementById('reviewFormBox').classList.toggle('hidden')" style="background:#111827;color:#fff;padding:9px 15px;border-radius:10px;font-size:12px;font-weight:600;">+ Write a Review</button>
+        <button type="button" onclick="document.getElementById('reviewFormBox').classList.toggle('hidden')" class="btn-glass" style="padding:8px 14px;font-size:12px;">+ Write a Review</button>
       </div>
-
-      <div id="reviewFormBox" class="box-white hidden" style="margin-bottom:20px;">
-        <form id="reviewForm" class="form-stack">
-          <div style="display:grid;grid-template-columns:1fr 130px;gap:10px;">
+      <div id="reviewFormBox" class="panel hidden" style="margin-bottom:18px;">
+        <form id="reviewForm" class="stack">
+          <div class="two-col" style="display:grid;grid-template-columns:1fr 130px;gap:10px;">
             <input type="text" id="revName" required placeholder="Your Name (e.g. Aarav, Class 10)" class="inp" />
             <select id="revRating" class="inp">
               <option value="5">★★★★★ (5/5)</option>
               <option value="4">★★★★☆ (4/5)</option>
               <option value="3">★★★☆☆ (3/5)</option>
-              <option value="3">★★☆☆☆ (2/5)</option>
-              <option value="1">★☆☆☆☆ (1/5)</option>
             </select>
           </div>
-          <textarea id="revComment" required rows="3" placeholder="How did miniDot. help your board prep?" class="inp"></textarea>
+          <textarea id="revComment" required rows="3" placeholder="How did miniDot. help your prep?" class="inp"></textarea>
           <button type="submit" id="revSubmitBtn" class="btn-primary">Submit Review</button>
         </form>
-        <p id="revFeedback" class="hidden" style="font-size:12px;color:#059669;font-weight:600;margin-top:10px;"></p>
+        <p id="revFeedback" class="hidden" style="font-size:12px;color:#34d399;font-weight:600;margin-top:8px;"></p>
       </div>
-
-      <div id="reviewsGrid" class="grid-3"></div>
+      <div id="reviewsGrid" class="grid-cards"></div>
     </section>
 
     <section id="faq" class="sec-block">
-      <h2 class="sec-title">Frequently Asked Questions</h2>
-      <p class="sec-sub">Everything you need to know before ordering.</p>
-      <details>
-        <summary>How fast will I get my PDFs after paying?</summary>
-        <p>Every receipt is verified manually by a real human to block fake uploads. Your private PDF link arrives via email within <strong>15–30 minutes</strong> (8:00 AM – 10:30 PM IST). Check Spam/Promotions just in case!</p>
-      </details>
-      <details>
-        <summary>What are the 20-mark and 40-mark "Timed Sprint" papers?</summary>
-        <p>On busy school/tuition weekdays, you don't always have 3 hours for an 80-mark paper. Our 20-mark (45 min) and 40-mark (90 min) papers include proportional MCQs, SA, LA, and Case Studies so you can finish a complete full-pattern paper in one sitting.</p>
-      </details>
-      <details>
-        <summary>How do Wave 1 &amp; weekly paper updates work?</summary>
-        <p>Your download link points to a live cloud folder. You get Wave 1 immediately, and new P5–P8 papers across A1, B1, and C1 levels are added automatically to your folder at ₹0 extra cost.</p>
-      </details>
-      <details>
-        <summary>What if I mistype my email or need help?</summary>
-        <p>Include your WhatsApp number as a backup during checkout. All digital PDF sales are final once delivered, but if you ever receive the wrong link, we'll fix it right away.</p>
-      </details>
+      <h2 class="sec-title">FAQ</h2>
+      <p class="sec-sub">Quick answers before you order.</p>
+      <details><summary>How fast will I get my PDFs after paying?</summary><p>Every payment screenshot is verified manually to block fake uploads. Your download link arrives via email within <strong>15–30 minutes</strong> (8:00 AM – 10:30 PM IST). Check Spam/Promotions too!</p></details>
+      <details><summary>What are 20-mark (Rapid) and 40-mark (Quick) papers?</summary><p>On busy school/tuition weekdays, you don't always have 3 hours for an 80-mark paper. Our 20-mark (45m) and 40-mark (90m) papers include proportional MCQs, SA, LA &amp; Case Studies so you finish a complete full-pattern paper in one sitting.</p></details>
+      <details><summary>What is the difference between X and Y formula/reaction sheets?</summary><p><strong>Level X</strong> is a crisp 1-page rapid recap for exam morning. <strong>Level Y</strong> is a deep-learning sheet with conditions, exceptions, balanced reactions, and edge cases.</p></details>
     </section>
   </main>
 
+  <!-- FREE SAMPLE VIEW -->
+  <section id="freeView" class="hidden" style="max-width:1020px;width:100%;margin:0 auto;padding:48px 20px;">
+    <button type="button" onclick="showPage('store')" class="btn-glass" style="padding:7px 14px;font-size:12px;margin-bottom:20px;">&larr; Back to Store</button>
+    <h2 class="sec-title">Free Sample Material</h2>
+    <p class="sec-sub">Check our exact 92%-verified layout, X/Y formula &amp; reaction sheets, and rubrics before buying.</p>
+    <div id="freeGrid" class="grid-cards"></div>
+  </section>
+
+  <!-- TERMS & CONDITIONS VIEW -->
+  <section id="termsView" class="hidden" style="max-width:820px;width:100%;margin:0 auto;padding:48px 20px;">
+    <button type="button" onclick="showPage('store')" class="btn-glass" style="padding:7px 14px;font-size:12px;margin-bottom:20px;">&larr; Back to Store</button>
+    <div class="panel">
+      <h2 class="sec-title" style="margin-bottom:14px;">Terms &amp; Conditions</h2>
+      <ul class="list" style="margin-bottom:0;line-height:1.7;">
+        <li><span>1.</span><span><strong style="color:#fff;">Automatic Rejection Without Valid Receipt:</strong> Orders submitted without a clear, unedited UPI payment screenshot—or using duplicate/reused screenshots—are automatically rejected without notice.</span></li>
+        <li><span>2.</span><span><strong style="color:#fff;">No Refunds on Digital Goods:</strong> All PDFs, formula/reaction sheets, and sample papers are digital downloads. Once the access link is emailed, all sales are final.</span></li>
+        <li><span>3.</span><span><strong style="color:#fff;">Delivery Window:</strong> Receipts are manually verified between 8:00 AM and 10:30 PM IST (delivered within 15–30 mins). Late-night orders are fulfilled first thing the next morning.</span></li>
+        <li><span>4.</span><span><strong style="color:#fff;">Personal-Use License Only:</strong> Files are watermarked for individual student use. Sharing, reselling, or uploading miniDot. PDFs to Telegram/WhatsApp groups is strictly prohibited.</span></li>
+                <li><span>5.</span><span><strong style="color:#fff;">Academic Disclaimer:</strong> Materials are aligned with the latest CBSE Class 10 pattern and verified by a 92% scorer for exam preparation, without guaranteeing specific board marks.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHECKOUT MODAL -->
   <div id="checkoutModal" class="hidden">
     <div class="modal-card">
-      <button onclick="closeCheckout()" class="close-btn">&times;</button>
-      <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#4f46e5;">Checkout</p>
-      <h3 id="modalTitle" style="font-size:18px;font-weight:700;margin-top:2px;">Pack Title</h3>
-      <p id="modalPrice" style="font-size:24px;font-weight:800;">₹69</p>
+      <button type="button" onclick="closeCheckout()" class="close-x">&times;</button>
+      <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#a5b4fc;">UPI Checkout</p>
+      <h3 id="modalTitle" style="font-size:17px;font-weight:700;margin-top:2px;">Pack</h3>
+      <p id="modalPrice" style="font-size:24px;font-weight:800;">₹59</p>
 
       <div class="qr-box">
-        <img src="fampay-qr.jpeg" alt="FamPay UPI QR" />
+        <img src="fampay-qr.jpeg" alt="FamPay QR" />
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
           <strong style="font-size:13px;" id="upiDisplay">yourname@fam</strong>
-          <button type="button" onclick="copyUpi()" id="copyUpiBtn" style="background:#111827;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;">Copy</button>
+          <button type="button" onclick="copyUpi()" id="copyUpiBtn" class="btn-glass" style="padding:4px 10px;font-size:11px;">Copy</button>
         </div>
-        <p style="font-size:11px;color:#6b7280;margin-top:6px;">Scan with any UPI app &bull; Screenshot your receipt</p>
+        <p style="font-size:11px;color:#a5b4fc;margin-top:8px;">Add code <strong id="orderRefCode">MD-0000</strong> in UPI note &bull; <span id="liveClock"></span></p>
       </div>
 
-      <form id="orderForm" class="form-stack">
+      <form id="orderForm" class="stack">
         <div><label>Full Name *</label><input type="text" id="buyerName" required placeholder="Aarav Sharma" class="inp" /></div>
         <div><label>Email Address (PDF arrives here) *</label><input type="email" id="buyerEmail" required placeholder="you@gmail.com" class="inp" /></div>
         <div><label>WhatsApp Number (Backup)</label><input type="tel" id="buyerWhatsapp" placeholder="9876543210" class="inp" /></div>
-        <div><label>Payment Screenshot *</label><input type="file" id="screenshotFile" accept="image/*" required class="inp" style="padding:7px;font-size:12px;" /></div>
-          fb.innerHTML = "&#10003; Order received! Your PDF link arrives via email within some time. <u>Check your Spam/Promotions folder too!</u>";
-        <div id="previewWrap" class="hidden" style="margin-top:8px;text-align:center;">
-          <img id="screenshotPreview" style="max-height:130px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);margin:0 auto;" />
-           <p style="font-size:11px;color:#a5b4fc;margin-top:4px;">Receipt attached &#10003;</p>
-        <button type="submit" id="submitBtn" class="btn-primary">Submit Order</button>
+        <div>
+          <label>Payment Screenshot * (Auto-rejected if missing/reused)</label>
+          <input type="file" id="screenshotFile" accept="image/*" required class="inp" style="padding:7px;font-size:12px;" />
+          <div id="previewWrap" class="hidden" style="margin-top:8px;text-align:center;">
+            <img id="screenshotPreview" style="max-height:110px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);margin:0 auto;" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:11px;color:#a1a1aa;cursor:pointer;">
+          <input type="checkbox" required /> I agree to the Terms &amp; Conditions (no refunds on digital PDFs).
+        </label>
+        <button type="submit" id="submitBtn" class="btn-primary w-full">Submit Order</button>
       </form>
       <p id="formFeedback" class="hidden" style="text-align:center;font-size:12px;margin-top:10px;font-weight:600;"></p>
     </div>
   </div>
 
+  <!-- HIDDEN ADMIN VIEW (ACCESS VIA #admin) -->
   <section id="adminView" class="hidden">
-    <div id="adminLoginBox" class="admin-box">
-      <div style="text-align:center;margin-bottom:18px;">
-        <span class="brand-dot" style="margin-bottom:8px;"></span>
-        <h2 style="font-size:20px;font-weight:800;">miniDot. Admin</h2>
-        <p style="font-size:12px;color:#6b7280;">Verify receipts &amp; manage reviews</p>
-      </div>
-      <form id="adminLoginForm" class="form-stack">
+    <div id="adminLoginBox" class="panel" style="max-width:380px;margin:20px auto;">
+      <h2 class="sec-title" style="text-align:center;margin-bottom:16px;">miniDot. Admin</h2>
+      <form id="adminLoginForm" class="stack">
         <input type="email" id="adminEmail" required placeholder="Admin Email" class="inp" />
         <input type="password" id="adminPassword" required placeholder="Password" class="inp" />
-        <button type="submit" id="loginBtn" class="btn-primary">Sign In</button>
+        <button type="submit" id="loginBtn" class="btn-primary w-full">Sign In</button>
       </form>
-      <p id="loginError" class="hidden" style="color:#dc2626;font-size:12px;text-align:center;margin-top:10px;"></p>
+      <p id="loginError" class="hidden" style="color:#f87171;font-size:12px;text-align:center;margin-top:10px;"></p>
     </div>
 
     <div id="adminDashboard" class="hidden">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
-        <div>
-          <h2 class="sec-title">Order Verification</h2>
-          <p class="sec-sub" style="margin-bottom:0;">Approving sends the PDF link automatically via email.</p>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h2 class="sec-title">Orders &amp; Reviews</h2>
         <div style="display:flex;gap:8px;">
-          <button onclick="loadOrders()" class="admin-btn">Refresh</button>
-          <button onclick="adminLogout()" class="admin-btn" style="color:#dc2626;border-color:#fecaca;background:#fef2f2;">Logout</button>
+          <button type="button" onclick="loadOrders()" class="btn-glass" style="padding:7px 12px;font-size:12px;">Refresh</button>
+          <button type="button" onclick="adminLogout()" class="btn-glass" style="padding:7px 12px;font-size:12px;color:#f87171;">Logout</button>
         </div>
       </div>
-
-      <div class="tabs">
-        <button onclick="setFilter('pending')" id="tab-pending" class="tab-active">Pending</button>
-        <button onclick="setFilter('approved')" id="tab-approved" class="tab-idle">Approved</button>
-        <button onclick="setFilter('rejected')" id="tab-rejected" class="tab-idle">Rejected</button>
-        <button onclick="setFilter('all')" id="tab-all" class="tab-idle">All</button>
+      <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+        <button type="button" onclick="setFilter('pending')" id="tab-pending" class="tab-active" style="padding:7px 14px;font-size:12px;">Pending</button>
+        <button type="button" onclick="setFilter('approved')" id="tab-approved" class="tab-idle" style="padding:7px 14px;font-size:12px;">Approved</button>
+        <button type="button" onclick="setFilter('rejected')" id="tab-rejected" class="tab-idle" style="padding:7px 14px;font-size:12px;">Rejected</button>
+        <button type="button" onclick="setFilter('all')" id="tab-all" class="tab-idle" style="padding:7px 14px;font-size:12px;">All</button>
       </div>
-
-      <div id="ordersList"></div>
-
+      <div id="ordersList" class="grid-cards"></div>
       <div class="sec-block">
-        <h3 class="sec-title" style="font-size:18px;">Manage Student Reviews</h3>
-        <div id="adminReviewsList" style="margin-top:14px;"></div>
+        <h3 class="sec-title" style="font-size:18px;margin-bottom:14px;">Manage Reviews</h3>
+        <div id="adminReviewsList" class="grid-cards"></div>
       </div>
     </div>
   </section>
 
-  <footer>&copy; 2026 miniDot. &bull; Big brands chase marks. We back the student—the 95% follows.</footer>
+  <footer>
+    &copy; 2026 miniDot. &bull; Big brands chase marks. We back the student—the 95% follows. &bull;
+    <a href="#" onclick="showPage('terms')" style="text-decoration:underline;">Terms &amp; Conditions</a>
+  </footer>
   <script>
     const CONFIG = {
       SUPABASE_URL: "https://rdhbzjrjrqxgvdywbhvk.supabase.co",
@@ -577,253 +386,256 @@ document.getElementById("screenshotFile").addEventListener("change", (e) => {
       EMAILJS_SERVICE_ID: "service_opkxhxw",
       EMAILJS_TEMPLATE_ID: "template_daholfm",
       UPI_ID: "9892382926@fam",
- SUBJECTS: [
+
+      FREE_SAMPLES: [
+        { title: "Free Sample: Class 10 Maths X & Y Formula Sheet (Ch. 1 & 2)", desc: "Preview our exact X & Y layout, memorizing aids, and progress tracker before buying.", link: "https://example.com" },
+        { title: "Free Sample: Chemistry Reaction & Colour-Change Chart", desc: "Watermarked sample from our Chemistry Formula & Reaction vault.", link: "https://example.com" }
+      ],
+
+      SUBJECTS: [
         {
-          id: "maths",
-          name: "Mathematics",
-          subtitle: "Standard & Basic • Full 5-Part Schematic",
-          tag: "LIVE NOW",
-          comingSoon: false,
+          id: "maths", name: "Mathematics", subtitle: "Standard & Basic • Complete Schematic", tag: "LIVE", comingSoon: false,
           categories: [
             {
-              id: "difficulty-qps",
-              name: "Difficulty-Leveled Style QPs",
-              desc: "Progressive full-pattern papers divided into A1 (Easy), B1 (Board Standard) & C1 (Hardest) + rubrics.",
+              id: "m-diff", name: "Difficulty-Leveled QPs (A1, B1, C1)", desc: "5 papers per difficulty + answer keys, 'How to Grade Yourself' rubric & score graph.",
               tiers: [
-                {
-                  id: "maths-diff-a1",
-                  title: "A1 Level — Foundation Papers (P1–P8)",
-                  price: 49,
-                  badge: "A1 • Easy & Concept Builder",
-                  featured: false,
-                  contains: [
-                    "8 Full-Pattern A1 Papers (Wave 1 P1–P4 instant + P5–P8 weekly)",
-                    "Complete Step-by-Step Answer Keys",
-                    "'How to Grade Yourself' CBSE Marking Sheet",
-                    "Commonly Mistaked Questions & Self-Tracking Score Graph"
-                  ],
-                  pdfLink: "https://example.com"
-                },
-                {
-                  id: "maths-diff-b1",
-                  title: "B1 Level — CBSE Board Standard (P1–P8)",
-                  price: 69,
-                  badge: "B1 • Most Popular",
-                  featured: true,
-                  contains: [
-                    "8 Full-Pattern B1 Papers matching exact CBSE Board difficulty",
-                    "Step-by-Step Topper Answer Keys (92% Scorer Verified)",
-                    "'How to Grade Yourself' Marking Scheme + Half-Mark Traps",
-                    "Self-Tracking Score Graph to monitor improvement"
-                  ],
-                  pdfLink: "https://example.com"
-                },
-                {
-                  id: "maths-diff-c1",
-                  title: "C1 Level — Hardest Competency & HOTS (P1–P8)",
-                  price: 69,
-                  badge: "C1 • 95%+ Rank Booster",
-                  featured: false,
-                  contains: [
-                    "8 High-Difficulty C1 Papers with tough competency twists",
-                    "Detailed Step-by-Step Solutions & Alternate Methods",
-                    "'How to Grade Yourself' Rubric + Commonly Mistaked Traps",
-                    "Self-Tracking Score Graph"
-                  ],
-                  pdfLink: "https://example.com"
-                },
-                {
-                  id: "maths-diff-all",
-                  title: "All-Levels Mega Vault (A1 + B1 + C1 Complete)",
-                  price: 99,
-                  badge: "Save ₹88 • All 24 Papers",
-                  featured: true,
-                  contains: [
-                    "All 24 Papers across A1, B1 & C1 Difficulty Levels (P1–P8 each)",
-                    "All Step-by-Step Answer Keys & 'How to Grade Yourself' Sheets",
-                    "Commonly Mistaked Questions Guide + Self-Tracking Score Graph"
-                  ],
-                  pdfLink: "https://example.com"
-                }
+                { id: "m-diff-a1", title: "Maths A1 (Easy) — 5 Papers", price: 59, oldPrice: 89, badge: "December Sale", featured: false, contains: ["5 Full-Pattern A1 Papers (Wave 1 P1–P3 + P4–P5)", "Step-by-Step Answer Keys + 'How to Grade Yourself' Sheet", "Commonly Mistaked Traps + Self-Tracking Score Graph"], pdfLink: "https://example.com" },
+                { id: "m-diff-b1", title: "Maths B1 (Board Standard) — 5 Papers", price: 59, oldPrice: 89, badge: "Most Popular", featured: true, contains: ["5 Full-Pattern B1 Papers matching CBSE Board level", "92% Scorer Answer Keys + 'How to Grade Yourself' Rubric", "Commonly Mistaked Traps + Self-Tracking Score Graph"], pdfLink: "https://example.com" },
+                { id: "m-diff-c1", title: "Maths C1 (Hardest HOTS) — 5 Papers", price: 59, oldPrice: 89, badge: "95%+ Booster", featured: false, contains: ["5 High-Difficulty C1 Competency & HOTS Papers", "Detailed Step-by-Step Keys + Marking Rubric + Score Graph"], pdfLink: "https://example.com" }
               ]
             },
             {
-              id: "section-wise",
-              name: "Individual Section-Wise Papers",
-              desc: "Dedicated practice papers for MCQs, SATQ, LATQ, Case Study, Competency & PYQs (difficulty-tagged).",
+              id: "m-sec", name: "Individual Section-Wise Papers", desc: "4 papers each for MCQs, SATQ, LATQ, Case Study & PYQs (difficulty-tagged).",
               tiers: [
-                {
-                  id: "maths-sec-mcq-comp",
-                  title: "MCQs, Assertion-Reason & Case-Study Pack",
-                  price: 49,
-                  badge: "Section A & E Focus",
-                  featured: false,
-                  contains: [
-                    "5 Dedicated MCQ + Assertion-Reason QPs (A1 to C1 tagged)",
-                    "5 Dedicated Case-Study & Competency QPs",
-                    "Step-by-Step Answer Keys + 'How to Grade Yourself' Sheet"
-                  ],
-                  pdfLink: "https://example.com"
-                },
-                {
-                  id: "maths-sec-subjective-pyq",
-                  title: "SATQ, LATQ & Chapter-Wise PYQ Pack",
-                  price: 59,
-                  badge: "2, 3 & 5 Markers",
-                  featured: false,
-                  contains: [
-                    "5 Short Answer (SATQ) + 5 Long Answer (LATQ) QPs",
-                    "5 Curated CBSE Previous Year Question (PYQ) Papers",
-                    "Step-Marking Keys + Commonly Mistaked Questions Guide"
-                  ],
-                  pdfLink: "https://example.com"
-                },
-                {
-                  id: "maths-sec-all",
-                  title: "Complete Section-Wise Drill Bank (All 25 QPs)",
-                  price: 79,
-                  badge: "All Sections Included",
-                  featured: true,
-                  contains: [
-                    "All 25 Section-Wise QPs (5 MCQ, 5 SATQ, 5 LATQ, 5 Case Study, 5 PYQ)",
-                    "Every question tagged with A1/B1/C1 difficulty",
-                    "Full Answer Keys + 'How to Grade Yourself' Rubric + Score Graph"
-                  ],
-                  pdfLink: "https://example.com"
-                }
+                { id: "m-sec-pack", title: "Maths Complete Section-Wise Bank (20 QPs)", price: 69, oldPrice: 99, badge: "December Sale", featured: true, contains: ["4 MCQ, 4 SATQ, 4 LATQ, 4 Case-Study & 4 PYQ Papers", "Every paper tagged by difficulty + Answer Keys & Grading Sheet"], pdfLink: "https://example.com" }
               ]
             },
             {
-              id: "timed-qps",
-              name: "Timed QPs (Rapid & Lengthy)",
-              desc: "Full-pattern papers scaled to 20-mark (45m), 40-mark (90m) & 80-mark (3h) so you finish in one sitting.",
+              id: "m-timed", name: "Timed QPs (Rapid 20m, Quick 40m, 80m)", desc: "Full-pattern scaled papers so you finish in 45m, 90m, or 3h.",
               tiers: [
-                {
-                  id: "maths-timed-rapid",
-                  title: "Rapid Weekday Sprints (20-Mark & 40-Mark)",
-                  price: 59,
-                  badge: "45 Min & 90 Min Sprints",
-                  featured: false,
-                  contains: [
-                    "4 × 20-Mark Rapid Full-Pattern Papers (45 mins each)",
-                    "4 × 40-Mark Quick Full-Pattern Papers (90 mins each)",
-                    "Includes proportional MCQs, SA, LA & Case Studies in every paper",
-                    "Step-by-Step Keys + 'How to Grade Yourself' Sheet"
-                  ],
-                  pdfLink: "https://example.com"
-                },
-                {
-                  id: "maths-timed-all",
-                  title: "Complete Timed Series (20m, 40m & 80m Lengthy)",
-                  price: 79,
-                  badge: "All Time Formats",
-                  featured: true,
-                  contains: [
-                    "20-Mark (45m) Rapid + 40-Mark (90m) Quick + 80-Mark (3h) Full Papers",
-                    "Covers A1, B1 & C1 difficulty levels",
-                    "Answer Keys + 'How to Grade Yourself' Rubric + Score Graph"
-                  ],
-                  pdfLink: "https://example.com"
-                }
+                { id: "m-timed-rapid", title: "Maths Rapid (20m) & Quick (40m) Sprints", price: 49, oldPrice: 79, badge: "Weekday Sprints", featured: false, contains: ["4 × 20-Mark (45m) + 4 × 40-Mark (90m) Full-Pattern Papers", "Answer Keys + 'How to Grade Yourself' Rubric"], pdfLink: "https://example.com" },
+                { id: "m-timed-all", title: "Maths All Timed QPs (20m + 40m + 80m)", price: 79, oldPrice: 109, badge: "Complete Timed Set", featured: true, contains: ["20-Mark Rapid + 40-Mark Quick + 80-Mark Lengthy Papers", "Answer Keys + Grading Rubric + Score Graph"], pdfLink: "https://example.com" }
               ]
             },
             {
-              id: "formula-sheets",
-              name: "Formula Sheets (X & Y Levels)",
-              desc: "Chapter-wise formula sheets split into X (Less Detailed Quick Recap) and Y (More Detailed Deep Learning).",
+              id: "m-form", name: "Formula Sheets (X & Y Levels)", desc: "All 14 chapters in X (Quick Recap) and Y (Deep Learning) formats.",
               tiers: [
-                {
-                  id: "maths-formula-xy",
-                  title: "Complete Class 10 Maths X & Y Formula Vault",
-                  price: 49,
-                  badge: "All 14 Chapters • X + Y",
-                  featured: true,
-                  contains: [
-                    "Level X Sheets: Ultra-crisp 1-page quick recap for exam morning",
-                    "Level Y Sheets: Deep-learning sheets with conditions, proofs & edge cases",
-                    "Covers all 14 CBSE Class 10 Maths Chapters"
-                  ],
-                  pdfLink: "https://example.com"
-                }
+                { id: "m-form-xy", title: "Maths X & Y Formula Sheets (All 14 Chapters)", price: 39, oldPrice: 69, badge: "Fastest Revision", featured: true, contains: ["Level X: 1-page rapid exam-morning formula sheets", "Level Y: Detailed sheets with conditions, proofs & edge cases"], pdfLink: "https://example.com" }
               ]
             },
             {
-              id: "revision-notes",
-              name: "Interactive Revision Notes",
-              desc: "Chapter-wise notes built for tough exam hours with time stats, checkpoints, memorizing tips & progress bars.",
+              id: "m-notes", name: "Elite Revision Notes & Full Vault", desc: "Time stats, pacing checkpoints, memorizing tips, solved examples & progress bars.",
               tiers: [
-                {
-                  id: "maths-notes-full",
-                  title: "Interactive Class 10 Maths Notes + Solved Examples",
-                  price: 69,
-                  badge: "92% Scorer Edition",
-                  featured: true,
-                  contains: [
-                    "All 14 Chapters with Avg Study Time, Revision Time & Weightage Stats",
-                    "Mid-chapter time checkpoints, motivation & memorizing aids",
-                    "Step-by-step solved examples + visual Syllabus Progress Bar at each end"
-                  ],
-                  pdfLink: "https://example.com"
-                }
+                { id: "m-notes-all", title: "Maths Elite Interactive Revision Notes", price: 79, oldPrice: 109, badge: "92% Scorer Edition", featured: true, contains: ["All 14 Chapters with Study Time, Revision Time & Weightage Stats", "Mid-chapter pacing checkpoints, memorizing aids & solved examples", "Visual Syllabus Progress Bar at the end of every chapter"], pdfLink: "https://example.com" },
+                { id: "m-vault-449", title: "Complete Maths All-Inclusive Vault (Everything)", price: 449, oldPrice: 599, badge: "All-In-One Mega Vault", featured: false, contains: ["Every Maths Difficulty QP (A1/B1/C1) + All 20 Section-Wise QPs", "All Timed QPs (20m/40m/80m) + X & Y Formula Sheets + Elite Revision Notes"], pdfLink: "https://example.com" }
               ]
             }
           ]
         },
-        { id: "physics", name: "Physics", subtitle: "Light, Electricity, Magnetism & Human Eye", tag: "DROPPING NEXT", comingSoon: true, categories: [] },
-        { id: "chemistry", name: "Chemistry", subtitle: "Reactions, Acids-Bases, Metals & Carbon", tag: "DROPPING NEXT", comingSoon: true, categories: [] },
-        { id: "biology", name: "Biology", subtitle: "Life Processes, Control, Reproduction & Heredity", tag: "DROPPING NEXT", comingSoon: true, categories: [] },
+        {
+          id: "physics", name: "Physics", subtitle: "Theory-Only, Numerical-Only & Both + X/Y Formulas", tag: "LIVE", comingSoon: false,
+          categories: [
+            {
+              id: "p-diff", name: "Difficulty-Leveled QPs (A1, B1, C1)", desc: "5 papers per difficulty + answer keys, marking rubric & self-tracking graph.",
+              tiers: [
+                { id: "p-diff-all", title: "Physics Difficulty QPs (A1 / B1 / C1 — 5 Each)", price: 59, oldPrice: 89, badge: "December Sale", featured: true, contains: ["5 QPs per difficulty (A1, B1, C1) + Step-by-Step Answer Keys", "'How to Grade Yourself' Marking Scheme + Score Graph"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "p-type", name: "Type-Wise (Both, Theory-Only, Numerical-Only)", desc: "Target weak spots with pure Numerical QPs, Theory-Only QPs, or Both.",
+              tiers: [
+                { id: "p-type-num", title: "Physics Numerical-Only & Ray Diagram Pack", price: 59, oldPrice: 89, badge: "Numerical Mastery", featured: true, contains: ["5 Dedicated Numerical-Only QPs (Light, Electricity, Magnetism)", "Step-by-step unit & sign-convention keys + Grading Sheet"], pdfLink: "https://example.com" },
+                { id: "p-type-all", title: "Physics All Types (Theory-Only + Numerical + Both)", price: 69, oldPrice: 99, badge: "Complete Type Vault", featured: false, contains: ["Theory-Only + Numerical-Only + Combined QPs (With & Without Competency)", "Full Answer Keys + 'How to Grade Yourself' Rubric"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "p-form", name: "Physics Formula & Ray-Diagram Sheets (X & Y)", desc: "X (Less Detailed) & Y (More Detailed) sheets for all Physics chapters.",
+              tiers: [
+                { id: "p-form-xy", title: "Physics X & Y Formula + Sign Convention Sheets", price: 39, oldPrice: 69, badge: "December Sale", featured: true, contains: ["Level X Rapid Formula & Ray Diagram Cheat Sheets", "Level Y Deep-Learning Sheets with derivations, units & exceptions"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "p-timed", name: "Physics Timed QPs (20m, 40m, 80m)", desc: "Rapid (20m), Quick (40m) & Lengthy (80m) full-pattern papers.",
+              tiers: [
+                { id: "p-timed-all", title: "Physics Timed Sprint Series (20m / 40m / 80m)", price: 79, oldPrice: 109, badge: "All Time Formats", featured: true, contains: ["Rapid (20m), Quick (40m) & Lengthy (80m) Physics Papers", "Answer Keys + Grading Rubric + Score Graph"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "p-notes", name: "Physics Elite Revision Notes & Full Vault", desc: "Engaging notes with memorizing tips, quotes, solved numericals & progress bars.",
+              tiers: [
+                { id: "p-notes-all", title: "Physics Elite Revision Notes + Solved Numericals", price: 79, oldPrice: 109, badge: "92% Scorer Edition", featured: true, contains: ["All Physics Chapters with memorizing tips, student engagement & solved examples", "Chapter time stats + Syllabus Progress Bar"], pdfLink: "https://example.com" },
+                { id: "p-vault-449", title: "Complete Physics All-Inclusive Vault (Everything)", price: 449, oldPrice: 599, badge: "All-In-One Mega Vault", featured: false, contains: ["All Physics Difficulty QPs + Theory/Numerical QPs + Timed QPs", "All X & Y Formula Sheets + Elite Revision Notes"], pdfLink: "https://example.com" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "chemistry", name: "Chemistry", subtitle: "Formula + Balanced Reaction Sheets (X & Y) & QPs", tag: "LIVE", comingSoon: false,
+          categories: [
+            {
+              id: "c-diff", name: "Difficulty-Leveled QPs (A1, B1, C1)", desc: "5 papers per difficulty + answer keys, marking rubric & score graph.",
+              tiers: [
+                { id: "c-diff-all", title: "Chemistry Difficulty QPs (A1 / B1 / C1 — 5 Each)", price: 59, oldPrice: 89, badge: "December Sale", featured: true, contains: ["5 QPs per difficulty (A1, B1, C1) + Balanced Equation Keys", "'How to Grade Yourself' Rubric + Self-Tracking Score Graph"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "c-sec", name: "Individual Section-Wise & Activity QPs", desc: "MCQs, Assertion-Reason, NCERT Activity-Based, Case Study & PYQs.",
+              tiers: [
+                { id: "c-sec-all", title: "Chemistry Section-Wise & NCERT Activity Bank", price: 69, oldPrice: 99, badge: "Competency Focus", featured: true, contains: ["4 QPs each for MCQs, NCERT Activities, Short/Long Answers & PYQs", "Full Answer Keys + Commonly Mistaked Reactions Guide"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+                            id: "c-form", name: "Formula & Reaction Sheets (X & Y Levels)", desc: "Every NCERT chemical reaction, colour change, precipitate & formula in X & Y tiers.",
+              tiers: [
+                { id: "c-form-xy", title: "Chemistry X & Y Formula + Master Reaction Sheets", price: 39, oldPrice: 69, badge: "Must-Have Reaction Vault", featured: true, contains: ["Level X: 1-page rapid chemical reaction & colour/gas chart", "Level Y: Detailed reaction mechanisms, conditions, exceptions & IUPAC rules"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "c-timed", name: "Chemistry Timed QPs (20m, 40m, 80m)", desc: "Rapid (20m), Quick (40m) & Lengthy (80m) full-pattern papers.",
+              tiers: [
+                { id: "c-timed-all", title: "Chemistry Timed Sprint Series (20m / 40m / 80m)", price: 79, oldPrice: 109, badge: "All Time Formats", featured: true, contains: ["Rapid (20m), Quick (40m) & Lengthy (80m) Chemistry Papers", "Step-by-step keys + Grading Rubric + Score Graph"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "c-notes", name: "Chemistry Elite Revision Notes & Full Vault", desc: "Memory tricks for reactivity series, carbon compounds & progress trackers.",
+              tiers: [
+                { id: "c-notes-all", title: "Chemistry Elite Revision Notes + Solved Examples", price: 79, oldPrice: 109, badge: "92% Scorer Edition", featured: true, contains: ["All Chemistry Chapters with mnemonics, pacing checkpoints & progress bars", "Includes NCERT activity summaries & solved competency examples"], pdfLink: "https://example.com" },
+                { id: "c-vault-449", title: "Complete Chemistry All-Inclusive Vault (Everything)", price: 449, oldPrice: 599, badge: "All-In-One Mega Vault", featured: false, contains: ["All Chemistry Difficulty QPs + Section/Activity QPs + Timed QPs", "All X & Y Formula & Reaction Sheets + Elite Revision Notes"], pdfLink: "https://example.com" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "biology", name: "Biology", subtitle: "Diagram Sheets (X & Y), Competency QPs & Notes", tag: "LIVE", comingSoon: false,
+          categories: [
+            {
+              id: "b-diff", name: "Difficulty-Leveled QPs (A1, B1, C1)", desc: "5 papers per difficulty + NCERT keyword marking scheme & score graph.",
+              tiers: [
+                { id: "b-diff-all", title: "Biology Difficulty QPs (A1 / B1 / C1 — 5 Each)", price: 59, oldPrice: 89, badge: "December Sale", featured: true, contains: ["5 QPs per difficulty (A1, B1, C1) + NCERT Keyword Answer Keys", "'How to Grade Yourself' Rubric + Self-Tracking Score Graph"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "b-sec", name: "Individual Section-Wise & Diagram QPs", desc: "MCQs, Assertion-Reason, Diagram-Labeling, Case Study & PYQs.",
+              tiers: [
+                { id: "b-sec-all", title: "Biology Section-Wise & Diagram Drill Bank", price: 69, oldPrice: 99, badge: "December Sale", featured: true, contains: ["4 QPs each for MCQs, Diagram-Based, SATQ/LATQ, Case Study & PYQs", "Full Answer Keys + Commonly Mistaked Terms Guide"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "b-form", name: "Diagram & Key-Term Sheets (X & Y Levels)", desc: "X (Quick Diagram & Enzyme Recap) & Y (Detailed Process Flowcharts).",
+              tiers: [
+                { id: "b-form-xy", title: "Biology X & Y Diagram, Enzyme & Hormone Sheets", price: 39, oldPrice: 69, badge: "December Sale", featured: true, contains: ["Level X: Rapid enzyme, hormone, Mendel cross & diagram cheat sheets", "Level Y: Detailed step-by-step process flowcharts & NCERT keywords"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "b-timed", name: "Biology Timed QPs (20m, 40m, 80m)", desc: "Rapid (20m), Quick (40m) & Lengthy (80m) full-pattern papers.",
+              tiers: [
+                { id: "b-timed-all", title: "Biology Timed Sprint Series (20m / 40m / 80m)", price: 79, oldPrice: 109, badge: "All Time Formats", featured: true, contains: ["Rapid (20m), Quick (40m) & Lengthy (80m) Biology Papers", "Keyword Answer Keys + Grading Rubric + Score Graph"], pdfLink: "https://example.com" }
+              ]
+            },
+            {
+              id: "b-notes", name: "Biology Elite Revision Notes & Full Vault", desc: "Clean diagrams, memorizing aids, checkpoints & syllabus progress bars.",
+              tiers: [
+                { id: "b-notes-all", title: "Biology Elite Revision Notes + Labeled Diagrams", price: 79, oldPrice: 109, badge: "92% Scorer Edition", featured: true, contains: ["All Biology Chapters with clean diagrams, mnemonics & progress bars", "Chapter time stats + solved NCERT/competency questions"], pdfLink: "https://example.com" },
+                { id: "b-vault-449", title: "Complete Biology All-Inclusive Vault (Everything)", price: 449, oldPrice: 599, badge: "All-In-One Mega Vault", featured: false, contains: ["All Biology Difficulty QPs + Section/Diagram QPs + Timed QPs", "All X & Y Diagram/Term Sheets + Elite Revision Notes"], pdfLink: "https://example.com" }
+              ]
+            }
+          ]
+        },
+        { id: "it", name: "Information Technology (402)", subtitle: "Dropping After Science & Maths Launch", tag: "SOON", comingSoon: true, categories: [] }
       ]
     };
-
- const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
     emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
     document.getElementById("upiDisplay").textContent = CONFIG.UPI_ID;
 
     let activeSubject = null, activeCategory = null, selectedProduct = null, allOrders = [], currentFilter = "pending";
     const ALL_PACKS = CONFIG.SUBJECTS.flatMap(s => s.categories.flatMap(c => c.tiers));
 
-    // Step 1: Render Subject Cards
+    function toggleSidebar(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("sideOverlay").classList.toggle("open", open);
+    }
+    function toggleSideSubjects() {
+      const list = document.getElementById("sideSubjectsList");
+      const hidden = list.classList.toggle("hidden");
+      document.getElementById("sideSubArrow").innerHTML = hidden ? "&#9656;" : "&#9662;";
+    }
+    function navSection(id) {
+      toggleSidebar(false);
+      showPage("store");
+      setTimeout(() => document.getElementById(id).scrollIntoView({ behavior: "smooth" }), 50);
+    }
+    let currentPage = "store", currentStep = "subjects";
+     function updateGlobalBack() {
+      const btn = document.getElementById("globalBackBtn");
+      const onHome = currentPage === "store" && currentStep === "subjects";
+      btn.classList.toggle("hidden", onHome);
+    }
+
+    function goBackUniversal() {
+      if (currentPage !== "store") {
+        showPage("store");
+        return;
+      }
+      if (currentStep === "confirm") goStep("tiers");
+      else if (currentStep === "tiers") goStep("categories");
+      else if (currentStep === "categories") goStep("subjects");
+    }
+
+    function showPage(page) {
+      currentPage = page;
+      ["storeView", "freeView", "termsView", "adminView"].forEach(v => document.getElementById(v).classList.add("hidden"));
+      const map = { store: "storeView", free: "freeView", terms: "termsView", admin: "adminView" };
+      document.getElementById(map[page]).classList.remove("hidden");
+      updateGlobalBack();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "admin") checkAdminSession();
+    }
+    
+    if (window.location.hash === "#admin") showPage("admin");
+
+    const sideSubBox = document.getElementById("sideSubjectsList");
     const subjectsGrid = document.getElementById("subjectsGrid");
     CONFIG.SUBJECTS.forEach(sub => {
+      const sBtn = document.createElement("button");
+      sBtn.type = "button";
+      sBtn.className = "side-subitem";
+      sBtn.innerHTML = `<span>${sub.name}</span><span style="font-size:10px;color:${sub.comingSoon ? '#71717a' : '#818cf8'};">${sub.tag}</span>`;
+      if (!sub.comingSoon) sBtn.onclick = () => { toggleSidebar(false); showPage("store"); selectSubject(sub.id); };
+      sideSubBox.appendChild(sBtn);
+
       const card = document.createElement("div");
       card.className = sub.comingSoon ? "card" : "featured";
       card.style.cursor = sub.comingSoon ? "default" : "pointer";
       if (!sub.comingSoon) card.onclick = () => selectSubject(sub.id);
-
-      card.innerHTML = `
-        <div>
-          <span class="badge">${sub.tag}</span>
-          <h3>${sub.name}</h3>
-          <p style="font-size:13px;color:#94a3b8;margin-bottom:18px;">${sub.subtitle}</p>
-        </div>
-        <button type="button" class="${sub.comingSoon ? 'btn-secondary' : 'btn-primary'}"
-          style="${sub.comingSoon ? 'opacity:0.55;cursor:not-allowed;' : ''}" ${sub.comingSoon ? 'disabled' : ''}>
-          ${sub.comingSoon ? 'Coming Soon' : 'Open Schematic &rarr;'}
-        </button>`;
+      card.innerHTML = `<div><span class="tag">${sub.tag}</span><h3>${sub.name}</h3><p style="font-size:13px;color:#a1a1aa;margin-bottom:18px;">${sub.subtitle}</p></div><button type="button" class="${sub.comingSoon ? 'btn-glass' : 'btn-primary'} w-full" style="${sub.comingSoon ? 'opacity:0.5;cursor:not-allowed;' : ''}" ${sub.comingSoon ? 'disabled' : ''}>${sub.comingSoon ? 'Coming Soon' : 'Open Schematic &rarr;'}</button>`;
       subjectsGrid.appendChild(card);
     });
 
+    const freeGrid = document.getElementById("freeGrid");
+    CONFIG.FREE_SAMPLES.forEach(f => {
+      const box = document.createElement("div");
+      box.className = "card";
+      box.innerHTML = `<div><span class="tag">₹0 Free Preview</span><h3>${f.title}</h3><p style="font-size:13px;color:#a1a1aa;margin-bottom:18px;">${f.desc}</p></div><a href="${f.link}" target="_blank" class="btn-primary w-full" style="display:block;text-align:center;">Download Free PDF &rarr;</a>`;
+      freeGrid.appendChild(box);
+    });
     function goStep(step) {
-         const map = { subjects: "stepSubjects", categories: "stepCategories", tiers: "stepTiers", confirm: "stepConfirm" };
-      Object.values(map).forEach(id => {
-        const el = document.getElementById(id);
-        el.classList.add("hidden");
-        el.classList.remove("app-view-enter");
-      });
+      currentStep = step;
+      updateGlobalBack();
+      const map = { subjects: "stepSubjects", categories: "stepCategories", tiers: "stepTiers", confirm: "stepConfirm" };
+      Object.values(map).forEach(id => { const el = document.getElementById(id); el.classList.add("hidden"); el.classList.remove("view-anim"); });
       const target = document.getElementById(map[step]);
       target.classList.remove("hidden");
-      void target.offsetWidth; // Forces browser to restart the spring animation cleanly
-      target.classList.add("app-view-enter");
+      void target.offsetWidth;
+      target.classList.add("view-anim");
       document.getElementById("packs").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // Step 2: Select Subject -> Show 5 Schematic Categories
     function selectSubject(subId) {
       activeSubject = CONFIG.SUBJECTS.find(s => s.id === subId);
       if (!activeSubject || activeSubject.comingSoon) return;
       document.getElementById("catSubjectBadge").textContent = `Class 10 • ${activeSubject.name}`;
       document.getElementById("catTitle").textContent = `${activeSubject.name} — Choose Category`;
-
       const catGrid = document.getElementById("categoriesGrid");
       catGrid.innerHTML = "";
       activeSubject.categories.forEach((cat, idx) => {
@@ -831,88 +643,57 @@ document.getElementById("screenshotFile").addEventListener("change", (e) => {
         box.className = "card";
         box.style.cursor = "pointer";
         box.onclick = () => selectCategory(cat.id);
-        box.innerHTML = `
-          <div>
-            <span class="badge">0${idx + 1}</span>
-            <h3>${cat.name}</h3>
-            <p style="font-size:13px;color:#94a3b8;margin-bottom:18px;">${cat.desc}</p>
-          </div>
-          <button type="button" class="btn-secondary">Select Category &rarr;</button>`;
+        box.innerHTML = `<div><span class="tag">0${idx + 1}</span><h3>${cat.name}</h3><p style="font-size:13px;color:#a1a1aa;margin-bottom:18px;">${cat.desc}</p></div><button type="button" class="btn-glass w-full">Select &rarr;</button>`;
         catGrid.appendChild(box);
       });
       goStep("categories");
     }
 
-    // Step 3: Select Category -> Show Difficulty / Tier Packs
     function selectCategory(catId) {
       activeCategory = activeSubject.categories.find(c => c.id === catId);
       if (!activeCategory) return;
       document.getElementById("tierPathBadge").textContent = `${activeSubject.name} • ${activeCategory.name}`;
       document.getElementById("tierTitle").textContent = activeCategory.name;
       document.getElementById("tierDesc").textContent = activeCategory.desc;
-
       const tGrid = document.getElementById("tiersGrid");
-      tGrid.style.display = "grid";
-      tGrid.style.gridTemplateColumns = "repeat(auto-fit, minmax(280px, 1fr))";
-      tGrid.style.gap = "22px";
       tGrid.innerHTML = "";
-
       activeCategory.tiers.forEach(tier => {
         const card = document.createElement("div");
         card.className = tier.featured ? "featured" : "card";
-        const itemsHtml = tier.contains.map(item => `<li><span style="color:#818cf8;font-weight:700;">&#10003;</span><span>${item}</span></li>`).join("");
-        card.innerHTML = `
-          <div>
-            <span class="badge">${tier.badge}</span>
-            <h3>${tier.title}</h3>
-            <div class="price-row"><span class="price-val">₹${tier.price}</span><span style="font-size:12px;color:#94a3b8;">/ PDF</span></div>
-            <ul class="feat-list">${itemsHtml}</ul>
-          </div>
-          <button type="button" class="${tier.featured ? 'btn-primary' : 'btn-secondary'}">Choose Pack &mdash; ₹${tier.price}</button>`;
+        const itemsHtml = tier.contains.map(i => `<li><span style="color:#818cf8;font-weight:700;">&#10003;</span><span>${i}</span></li>`).join("");
+        card.innerHTML = `<div><span class="tag">${tier.badge}</span><h3>${tier.title}</h3><div class="price-line"><span class="price-now">₹${tier.price}</span>${tier.oldPrice ? `<span class="price-old">₹${tier.oldPrice}</span>` : ""}</div><ul class="list">${itemsHtml}</ul></div><button type="button" class="${tier.featured ? 'btn-primary' : 'btn-glass'} w-full">Choose Pack — ₹${tier.price}</button>`;
         card.querySelector("button").onclick = () => selectTier(tier.id);
         tGrid.appendChild(card);
       });
       goStep("tiers");
     }
 
-    // Step 4: "This contains... Are you sure you want to proceed?"
     function selectTier(tierId) {
       selectedProduct = activeCategory.tiers.find(t => t.id === tierId);
       if (!selectedProduct) return;
       document.getElementById("confirmTitle").textContent = selectedProduct.title;
       document.getElementById("confirmPrice").textContent = `₹${selectedProduct.price}`;
-      document.getElementById("confirmContainsList").innerHTML = selectedProduct.contains
-        .map(item => `<li><span style="color:#818cf8;font-weight:700;">&#10003;</span><span>${item}</span></li>`)
-        .join("");
+      document.getElementById("confirmOldPrice").textContent = selectedProduct.oldPrice ? `₹${selectedProduct.oldPrice}` : "";
+      document.getElementById("confirmContainsList").innerHTML = selectedProduct.contains.map(i => `<li><span style="color:#818cf8;font-weight:700;">&#10003;</span><span>${i}</span></li>`).join("");
       goStep("confirm");
     }
-
-    // Step 5: Open Payment Modal after clicking "Yes, Proceed"
+let clockTimer = null;
     function proceedToPayment() {
       if (!selectedProduct) return;
       document.getElementById("modalTitle").textContent = selectedProduct.title;
       document.getElementById("modalPrice").textContent = `₹${selectedProduct.price}`;
+      document.getElementById("orderRefCode").textContent = "MD-" + Math.floor(1000 + Math.random() * 9000);
       document.getElementById("formFeedback").classList.add("hidden");
+      document.getElementById("previewWrap").classList.add("hidden");
       document.getElementById("orderForm").reset();
       document.getElementById("checkoutModal").classList.remove("hidden");
+      const tick = () => { document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+      tick();
+      clockTimer = setInterval(tick, 1000);
     }
-    function showView(view) {
-      document.getElementById("storeView").classList.toggle("hidden", view !== "store");
-      document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (view === "admin") checkAdminSession();
-    }
-    if (window.location.hash === "#admin") showView("admin");
-
-    function openCheckout(id) {
-      selectedProduct = ALL_PACKS.find(p => p.id === id);
-      document.getElementById("modalTitle").textContent = selectedProduct.title;
-      document.getElementById("modalPrice").textContent = `₹${selectedProduct.price}`;
-      document.getElementById("formFeedback").classList.add("hidden");
-      document.getElementById("orderForm").reset();
-      document.getElementById("checkoutModal").classList.remove("hidden");
-    }
-    function closeCheckout() { document.getElementById("checkoutModal").classList.add("hidden"); }
+    function closeCheckout() { document.getElementById("checkoutModal").classList.add("hidden"); if (clockTimer) clearInterval(clockTimer); }
+    document.getElementById("checkoutModal").addEventListener("click", (e) => { if (e.target.id === "checkoutModal") closeCheckout(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeCheckout(); toggleSidebar(false); } });
 
     function copyUpi() {
       navigator.clipboard.writeText(CONFIG.UPI_ID);
@@ -921,75 +702,53 @@ document.getElementById("screenshotFile").addEventListener("change", (e) => {
       setTimeout(() => (btn.textContent = "Copy"), 2000);
     }
 
+    document.getElementById("screenshotFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const wrap = document.getElementById("previewWrap");
+      if (file && file.type.startsWith("image/")) { document.getElementById("screenshotPreview").src = URL.createObjectURL(file); wrap.classList.remove("hidden"); }
+      else wrap.classList.add("hidden");
+    });
+
     document.getElementById("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("submitBtn");
-      const fb = document.getElementById("formFeedback");
-      const file = document.getElementById("screenshotFile").files[0];
-      if (!file || file.size > 5 * 1024 * 1024) { alert("Upload a valid screenshot under 5MB."); return; }
-
+      const btn = document.getElementById("submitBtn"), fb = document.getElementById("formFeedback"), file = document.getElementById("screenshotFile").files[0];
+      if (!file || file.size > 5 * 1024 * 1024) { alert("Upload a valid receipt under 5MB."); return; }
       btn.disabled = true; btn.textContent = "Uploading..."; fb.classList.add("hidden");
       try {
-        const ext = file.name.split(".").pop();
-        const filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const ext = file.name.split(".").pop(), filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
         const { error: upErr } = await sb.storage.from("screenshots").upload(filePath, file);
         if (upErr) throw upErr;
-
+        const refCode = document.getElementById("orderRefCode").textContent;
         const { error: dbErr } = await sb.from("orders").insert([{
-          buyer_name: document.getElementById("buyerName").value.trim(),
+          buyer_name: `${document.getElementById("buyerName").value.trim()} [${refCode}]`,
           buyer_email: document.getElementById("buyerEmail").value.trim(),
           buyer_whatsapp: document.getElementById("buyerWhatsapp").value.trim(),
-          pack_id: selectedProduct.id,
-          pack_title: selectedProduct.title,
-          amount: selectedProduct.price,
-          screenshot_path: filePath
+          pack_id: selectedProduct.id, pack_title: selectedProduct.title, amount: selectedProduct.price, screenshot_path: filePath
         }]);
         if (dbErr) throw dbErr;
-
-        fb.textContent = "✓ Submitted! Your PDF link will arrive via email within 15–30 mins.";
-        fb.style.color = "#059669";
-        fb.classList.remove("hidden");
-        document.getElementById("orderForm").reset();
-      } catch (err) {
-        fb.textContent = "Error: " + err.message;
-        fb.style.color = "#dc2626";
-        fb.classList.remove("hidden");
-      } finally {
-        btn.disabled = false; btn.textContent = "Submit Order";
-      }
+        fb.innerHTML = "&#10003; Order received! PDF link arrives within 15–30 mins. <u>Check Spam/Promotions too!</u>";
+        fb.style.color = "#34d399"; fb.classList.remove("hidden");
+        document.getElementById("orderForm").reset(); document.getElementById("previewWrap").classList.add("hidden");
+      } catch (err) { fb.textContent = "Error: " + err.message; fb.style.color = "#f87171"; fb.classList.remove("hidden"); }
+      finally { btn.disabled = false; btn.textContent = "Submit Order"; }
     });
 
     async function loadPublicReviews() {
       const box = document.getElementById("reviewsGrid");
       const { data } = await sb.from("reviews").select("*").eq("approved", true).order("created_at", { ascending: false });
-      if (!data || !data.length) {
-        box.innerHTML = `<p style="font-size:13px;color:#6b7280;">No reviews yet—be the first student to leave feedback!</p>`;
-        return;
-      }
-      box.innerHTML = data.map(r => `
-        <div class="box-white">
-          <div style="color:#f59e0b;font-size:14px;margin-bottom:6px;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
-          <p style="font-size:13px;color:#374151;margin-bottom:10px;">"${r.comment}"</p>
-          <strong style="font-size:12px;">— ${r.reviewer_name}</strong>
-        </div>`).join("");
+      if (!data || !data.length) { box.innerHTML = `<p style="font-size:13px;color:#71717a;">No reviews yet—be the first student to leave feedback!</p>`; return; }
+      box.innerHTML = data.map(r => `<div class="panel"><div style="color:#fbbf24;font-size:13px;margin-bottom:6px;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div><p style="font-size:13px;color:#d4d4d8;margin-bottom:10px;">"${r.comment}"</p><strong style="font-size:12px;">— ${r.reviewer_name}</strong></div>`).join("");
     }
     loadPublicReviews();
 
     document.getElementById("reviewForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("revSubmitBtn");
-      const fb = document.getElementById("revFeedback");
+      const btn = document.getElementById("revSubmitBtn"), fb = document.getElementById("revFeedback");
       btn.disabled = true; btn.textContent = "Submitting...";
-      const { error } = await sb.from("reviews").insert([{
-        reviewer_name: document.getElementById("revName").value.trim(),
-        rating: parseInt(document.getElementById("revRating").value),
-        comment: document.getElementById("revComment").value.trim()
-      }]);
+      const { error } = await sb.from("reviews").insert([{ reviewer_name: document.getElementById("revName").value.trim(), rating: parseInt(document.getElementById("revRating").value), comment: document.getElementById("revComment").value.trim() }]);
       btn.disabled = false; btn.textContent = "Submit Review";
       if (error) { alert(error.message); return; }
-      fb.textContent = "✓ Thank you! Your review will appear once verified.";
-      fb.classList.remove("hidden");
-      document.getElementById("reviewForm").reset();
+      fb.textContent = "✓ Submitted! Your review appears once verified."; fb.classList.remove("hidden"); document.getElementById("reviewForm").reset();
     });
 
     async function checkAdminSession() {
@@ -998,87 +757,45 @@ document.getElementById("screenshotFile").addEventListener("change", (e) => {
       document.getElementById("adminDashboard").classList.toggle("hidden", !session);
       if (session) { loadOrders(); loadAdminReviews(); }
     }
-
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errBox = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
+      const errBox = document.getElementById("loginError"), btn = document.getElementById("loginBtn");
       errBox.classList.add("hidden"); btn.disabled = true; btn.textContent = "Signing in...";
-      const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById("adminEmail").value.trim(),
-        password: document.getElementById("adminPassword").value
-      });
+      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("adminEmail").value.trim(), password: document.getElementById("adminPassword").value });
       btn.disabled = false; btn.textContent = "Sign In";
-      if (error) { errBox.textContent = error.message; errBox.classList.remove("hidden"); }
-      else checkAdminSession();
+      if (error) { errBox.textContent = error.message; errBox.classList.remove("hidden"); } else checkAdminSession();
     });
-
     async function adminLogout() { await sb.auth.signOut(); checkAdminSession(); }
 
     function setFilter(status) {
       currentFilter = status;
-      ["pending", "approved", "rejected", "all"].forEach(t => {
-        document.getElementById(`tab-${t}`).className = t === status ? "tab-active" : "tab-idle";
-      });
+      ["pending", "approved", "rejected", "all"].forEach(t => { document.getElementById(`tab-${t}`).className = t === status ? "tab-active" : "tab-idle"; });
       renderOrders();
     }
-
     async function loadOrders() {
       const container = document.getElementById("ordersList");
-      container.innerHTML = `<p style="font-size:12px;color:#6b7280;">Loading orders...</p>`;
+      container.innerHTML = `<p style="font-size:12px;color:#a1a1aa;">Loading...</p>`;
       const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-      if (error) { container.innerHTML = `<p style="font-size:12px;color:#dc2626;">${error.message}</p>`; return; }
+      if (error) { container.innerHTML = `<p style="font-size:12px;color:#f87171;">${error.message}</p>`; return; }
       allOrders = data || [];
       renderOrders();
     }
-
     async function renderOrders() {
       const container = document.getElementById("ordersList");
       const filtered = currentFilter === "all" ? allOrders : allOrders.filter(o => o.status === currentFilter);
-      if (!filtered.length) {
-        container.innerHTML = `<div class="box-white" style="text-align:center;color:#6b7280;font-size:12px;">No ${currentFilter} orders.</div>`;
-        return;
-      }
+      if (!filtered.length) { container.innerHTML = `<div class="panel" style="text-align:center;color:#71717a;font-size:12px;">No ${currentFilter} orders.</div>`; return; }
       container.innerHTML = "";
       for (const order of filtered) {
         const { data: signed } = await sb.storage.from("screenshots").createSignedUrl(order.screenshot_path, 3600);
-        const imgUrl = signed ? signed.signedUrl : "";
-        const product = ALL_PACKS.find(p => p.id === order.pack_id);
-        const pdfLink = product ? product.pdfLink : "";
+        const imgUrl = signed ? signed.signedUrl : "", product = ALL_PACKS.find(p => p.id === order.pack_id), pdfLink = product ? product.pdfLink : "";
         const dateStr = new Date(order.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
-        const phone = (order.buyer_whatsapp || "").replace(/\D/g, "");
- const waPhone = phone.length === 10 ? "91" + phone : phone;
-        const waMsg = encodeURIComponent(`Hi ${order.buyer_name}! Your payment for ${order.pack_title} (miniDot.) is verified. Download your PDFs here: ${pdfLink}`);
-        const statusColor = order.status === "approved" ? "#059669" : order.status === "rejected" ? "#dc2626" : "#d97706";
-
-        container.innerHTML += `
-          <div class="box-white" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:6px;">
-                <div>
-                  <strong style="font-size:14px;">${order.buyer_name}</strong>
-                  <p style="font-size:12px;color:#6b7280;">${order.buyer_email}</p>
-                  ${order.buyer_whatsapp ? `<p style="font-size:12px;color:#6b7280;">WhatsApp: ${order.buyer_whatsapp}</p>` : ""}
-                </div>
-                <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:${statusColor};">${order.status}</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding-top:8px;border-top:1px solid #f3f4f6;">
-                <span>${order.pack_title} (₹${order.amount})</span>
-                <span style="color:#9ca3af;font-weight:400;">${dateStr}</span>
-              </div>
-              ${imgUrl ? `<a href="${imgUrl}" target="_blank"><img src="${imgUrl}" class="receipt-img" /></a>` : ""}
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              ${order.status === "pending" ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button onclick="handleDecision('${order.id}', 'approved')" class="btn-primary" style="padding:9px;">&#10003; Accept &amp; Email</button>
-                <button onclick="handleDecision('${order.id}', 'rejected')" style="padding:9px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:12px;font-weight:600;">&#10005; Reject</button>
-              </div>` : ""}
-              ${waPhone ? `<a href="https://wa.me{waPhone}?text=${waMsg}" target="_blank" class="btn-secondary" style="display:block;text-align:center;padding:8px;font-size:12px;">Send Backup via WhatsApp &rarr;</a>` : ""}
-            </div>
-          </div>`;
+        const statusColor = order.status === "approved" ? "#34d399" : order.status === "rejected" ? "#f87171" : "#fbbf24";
+        const box = document.createElement("div");
+        box.className = "panel";
+        box.innerHTML = `<div><div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:6px;"><div><strong style="font-size:14px;">${order.buyer_name}</strong><p style="font-size:12px;color:#a1a1aa;">${order.buyer_email}</p></div><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:${statusColor};">${order.status}</span></div><p style="font-size:12px;font-weight:600;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;">${order.pack_title} (₹${order.amount}) &bull; <span style="color:#71717a;font-weight:400;">${dateStr}</span></p>${imgUrl ? `<a href="${imgUrl}" target="_blank"><img src="${imgUrl}" class="receipt-img" /></a>` : ""}</div>${order.status === "pending" ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button type="button" onclick="handleDecision('${order.id}', 'approved')" class="btn-primary" style="padding:8px;font-size:12px;">&#10003; Accept &amp; Email</button><button type="button" onclick="handleDecision('${order.id}', 'rejected')" class="btn-glass" style="padding:8px;font-size:12px;color:#f87171;">&#10005; Reject</button></div>` : ""}`;
+        container.appendChild(box);
       }
     }
-
     async function handleDecision(orderId, decision) {
       const order = allOrders.find(o => o.id === orderId);
       if (!order) return;
@@ -1086,35 +803,38 @@ document.getElementById("screenshotFile").addEventListener("change", (e) => {
         const product = ALL_PACKS.find(p => p.id === order.pack_id);
         try {
           await emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, {
-            to_name: order.buyer_name,
-            to_email: order.buyer_email,
-            pack_title: order.pack_title,
-            pdf_link: product ? product.pdfLink : ""
+            to_name: order.buyer_name, to_email: order.buyer_email, pack_title: order.pack_title, pdf_link: product ? product.pdfLink : ""
           });
         } catch (err) { alert("EmailJS error: " + (err.text || JSON.stringify(err))); return; }
       }
-      const { error } = await sb.from("orders").update({ status: decision }).eq("id", orderId);
-      if (error) { alert("Database error: " + error.message); return; }
+const { error } = await sb.from("orders").update({ status: decision }).eq("id", orderId);
+      if (error) { alert(error.message); return; }
       loadOrders();
     }
 
     async function loadAdminReviews() {
       const box = document.getElementById("adminReviewsList");
       const { data } = await sb.from("reviews").select("*").order("created_at", { ascending: false });
-      if (!data || !data.length) { box.innerHTML = `<p style="font-size:12px;color:#6b7280;">No reviews submitted yet.</p>`; return; }
-      box.innerHTML = data.map(r => `
-        <div class="box-white">
+      if (!data || !data.length) { box.innerHTML = `<p style="font-size:12px;color:#71717a;">No reviews yet.</p>`; return; }
+      box.innerHTML = "";
+      data.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "panel";
+        const approveBtn = !r.approved ? `<button type="button" onclick="approveReview('${r.id}')" class="btn-primary" style="padding:7px;font-size:12px;">Approve</button>` : "";
+        card.innerHTML = `
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
             <strong>${r.reviewer_name} (${r.rating}&#9733;)</strong>
-            <span style="color:${r.approved ? '#059669' : '#d97706'};font-weight:700;">${r.approved ? 'LIVE' : 'PENDING'}</span>
+            <span style="color:${r.approved ? '#34d399' : '#fbbf24'};font-weight:700;">${r.approved ? 'LIVE' : 'PENDING'}</span>
           </div>
-          <p style="font-size:13px;color:#4b5563;margin-bottom:12px;">${r.comment}</p>
+          <p style="font-size:13px;color:#d4d4d8;margin-bottom:10px;">${r.comment}</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            ${!r.approved ? `<button onclick="approveReview('${r.id}')" class="btn-primary" style="padding:8px;font-size:12px;">Approve</button>` : ""}
-            <button onclick="deleteReview('${r.id}')" style="padding:8px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:12px;font-weight:600;">Delete</button>
-          </div>
-        </div>`).join("");
+            ${approveBtn}
+            <button type="button" onclick="deleteReview('${r.id}')" class="btn-glass" style="padding:7px;font-size:12px;color:#f87171;">Delete</button>
+          </div>`;
+        box.appendChild(card);
+      });
     }
+
     async function approveReview(id) { await sb.from("reviews").update({ approved: true }).eq("id", id); loadAdminReviews(); loadPublicReviews(); }
     async function deleteReview(id) { await sb.from("reviews").delete().eq("id", id); loadAdminReviews(); loadPublicReviews(); }
   </script>
